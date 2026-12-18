@@ -281,8 +281,8 @@
 
   <div id="legend">
     <b>WASD</b> Move &nbsp;|&nbsp; <b>Mouse</b> Aim &nbsp;|&nbsp; <b>Tab</b> Lock &nbsp;|&nbsp; <b>Space</b> Jump &nbsp;|&nbsp; <b>C</b> Duck &nbsp;|&nbsp; <b>Shift</b> Dodge &nbsp;|&nbsp; <b>ESC</b> Pause<br>
-    <b>G</b> <span style="color:#38bdf8">Rooted Block (Guard Burst)</span> &nbsp;|&nbsp; <b>Q</b> <span style="color:#4ade80">Grab / Breakout (3x)</span> &nbsp;|&nbsp; <b>Ctrl</b> <span style="color:#ef4444">Down Smash Spike</span><br>
-    <b>Hold Alt + Attack</b> <span style="color:#fb923c">Charge Heavy (Scaling Hitbox, DMG &amp; KB)</span> &nbsp;|&nbsp; <b>LMB</b> Horiz &nbsp;|&nbsp; <b>RMB</b> Vert &nbsp;|&nbsp; <b>F</b> Parry &nbsp;|&nbsp; <b>R</b> Special &nbsp;|&nbsp; <b>M</b> Audio
+    <b>G</b> <span style="color:#38bdf8">Rooted Block</span> &nbsp;|&nbsp; <b>Q</b> <span style="color:#4ade80">Grab (0.5s) / Breakout (3x)</span> &nbsp;|&nbsp; <b>T</b> <span style="color:#fb923c">Mega Swing</span> &nbsp;|&nbsp; <b>Ctrl</b> <span style="color:#ef4444">Down Smash Spike</span><br>
+    <b>Hold Alt + Attack</b> <span style="color:#fb923c">Charge Heavy</span> &nbsp;|&nbsp; <b>LMB</b> Horiz &nbsp;|&nbsp; <b>RMB</b> Vert &nbsp;|&nbsp; <b>F</b> Parry &nbsp;|&nbsp; <b>R</b> Special &nbsp;|&nbsp; <b>M</b> Audio
   </div>
 </div>
 
@@ -299,7 +299,6 @@
     <h1>SMASH ARENA 3D</h1>
     <p>6 Giant Stages • 7 Fighters • Up to 4-Player Online &amp; Matchmaking</p>
 
-    <!-- MAIN HUB -->
     <div id="panel-hub" class="menu-panel active">
       <div class="hub-grid">
         <div class="hub-tile" data-open="panel-players">
@@ -338,7 +337,6 @@
       <div id="net-status"></div>
     </div>
 
-    <!-- PLAYER COUNT SUB-MENU -->
     <div id="panel-players" class="menu-panel">
       <div class="sub-header">
         <button class="btn-back" data-back="panel-hub">← BACK</button>
@@ -347,7 +345,6 @@
       <div id="pcount-grid"></div>
     </div>
 
-    <!-- STAGE SUB-MENU -->
     <div id="panel-stage" class="menu-panel">
       <div class="sub-header">
         <button class="btn-back" data-back="panel-hub">← BACK</button>
@@ -356,7 +353,6 @@
       <div id="stage-grid"></div>
     </div>
 
-    <!-- CHARACTER SUB-MENU -->
     <div id="panel-char" class="menu-panel">
       <div class="sub-header">
         <button class="btn-back" data-back="panel-hub">← BACK</button>
@@ -365,7 +361,6 @@
       <div id="char-grid"></div>
     </div>
 
-    <!-- WEAPON SUB-MENU -->
     <div id="panel-weapon" class="menu-panel">
       <div class="sub-header">
         <button class="btn-back" data-back="panel-hub">← BACK</button>
@@ -665,7 +660,7 @@ const CONFIG = {
   BLAST_RADIUS: 136, BLAST_Y_MIN: -32, BLAST_Y_MAX: 62,
   BASE_KB: 12, KB_SCALE: 0.24, UP_BIAS: 0.48, HITSTOP: 0.065, MAX_STOCKS: 3,
   DODGE_SPEED: 42, DODGE_COOLDOWN: 0.52, SPECIAL_COOLDOWN: 5.0,
-  GRAB_RANGE: 5.2, GRAB_DURATION: 3.0, MAX_CHARGE: 1.15,
+  GRAB_RANGE: 6.2, GRAB_DURATION: 3.0, MAX_CHARGE: 1.15,
 };
 
 const SPAWN_POINTS = [
@@ -676,23 +671,29 @@ const SPAWN_POINTS = [
 ];
 
 const BASE_MOVES = {
-  Horizontal:   { startup: 0.14, active: 0.13, recovery: 0.20, dmg: 12, baseKB: 13, range: 5.0, color: 0xfde047, hitY: 2.3, yTol: 1.7 },
-  Vertical:     { startup: 0.16, active: 0.12, recovery: 0.24, dmg: 16, baseKB: 17, range: 4.8, color: 0xf97316, hitY: 2.2, yTol: 3.1 },
-  CrouchAttack: { startup: 0.11, active: 0.13, recovery: 0.19, dmg: 10, baseKB: 11, range: 5.1, color: 0x38bdf8, hitY: 0.6, yTol: 1.6 },
-  JumpAttack:   { startup: 0.12, active: 0.14, recovery: 0.16, dmg: 14, baseKB: 14, range: 4.8, color: 0xc084fc, hitY: 1.8, yTol: 2.8 },
-  DownSmash:    { startup: 0.11, active: 0.15, recovery: 0.22, dmg: 15, baseKB: 20, range: 5.2, color: 0xef4444, hitY: 0.8, yTol: 2.8, isSpike: true },
+  Horizontal:   { startup: 0.24, active: 0.16, recovery: 0.24, dmg: 12, baseKB: 13, range: 5.0, color: 0xfde047, hitY: 2.3, yTol: 1.7 },
+  Vertical:     { startup: 0.26, active: 0.15, recovery: 0.28, dmg: 16, baseKB: 17, range: 4.8, color: 0xf97316, hitY: 2.2, yTol: 3.1 },
+  CrouchAttack: { startup: 0.14, active: 0.13, recovery: 0.19, dmg: 10, baseKB: 11, range: 5.1, color: 0x38bdf8, hitY: 0.6, yTol: 1.6 },
+  JumpAttack:   { startup: 0.16, active: 0.14, recovery: 0.18, dmg: 14, baseKB: 14, range: 4.8, color: 0xc084fc, hitY: 1.8, yTol: 2.8 },
+  DownSmash:    { startup: 0.16, active: 0.15, recovery: 0.24, dmg: 15, baseKB: 20, range: 5.2, color: 0xef4444, hitY: 0.8, yTol: 2.8, isSpike: true },
   Special:      { startup: 0.26, active: 0.34, recovery: 0.24, dmg: 24, baseKB: 24, range: 6.4, color: 0xef4444, hitY: 1.5, yTol: 3.6 },
   Parry:        { startup: 0.00, active: 0.26, recovery: 0.14, dmg: 0,  baseKB: 0,  range: 0,   color: 0x22d3ee, hitY: 1.5, yTol: 2.0 },
-  Throw:        { startup: 0.10, active: 0.12, recovery: 0.22, dmg: 13, baseKB: 19, range: 4.4, color: 0xf43f5e, hitY: 1.5, yTol: 2.0 },
+  Grab:         { startup: 0.50, active: 0.24, recovery: 0.22, dmg: 0,  baseKB: 0,  range: 6.2, color: 0x4ade80, hitY: 1.5, yTol: 3.0, isGrab: true },
+  Throw:        { startup: 0.28, active: 0.14, recovery: 0.28, dmg: 20, baseKB: 34, range: 4.6, color: 0xf97316, hitY: 1.5, yTol: 2.2 },
   Dodge:        { startup: 0.00, active: 0.30, recovery: 0.10, dmg: 0,  baseKB: 0,  range: 0,   color: 0xe2e8f0, hitY: 1.5, yTol: 2.0 },
 };
+
+function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+function smoothstep(edge0, edge1, x) { const t = clamp01((x - edge0) / Math.max(0.0001, edge1 - edge0)); return t * t * (3 - 2 * t); }
+function easeOutCubic(x) { const t = clamp01(x); return 1 - Math.pow(1 - t, 3); }
 
 function getMoveData(weaponKey, actionName, chargeRatio = 0) {
   const b = BASE_MOVES[actionName];
   if (!b) return null;
   if (b.dmg === 0) return b;
   const w = WEAPONS[weaponKey] || WEAPONS.Hammer;
-  let startup = b.startup * w.speedMult, active = b.active * (1 + chargeRatio * 0.4), recovery = b.recovery * w.speedMult;
+  const speedScale = actionName === 'Throw' ? 1.0 : w.speedMult;
+  let startup = b.startup * speedScale, active = b.active * (1 + chargeRatio * 0.4), recovery = b.recovery * speedScale;
   let range = Math.max(3.6, b.range + w.rangeAdd), color = b.color;
   if (actionName === 'Special') {
     if (weaponKey === 'Katana')    { startup = 0.20; active = 0.22; recovery = 0.20; color = 0xfde047; }
@@ -725,6 +726,10 @@ function getMoveData(weaponKey, actionName, chargeRatio = 0) {
 
 function isHitInsideArc(attacker, defender, move) {
   const dx = defender.pos.x - attacker.pos.x, dz = defender.pos.z - attacker.pos.z, flatDist = Math.hypot(dx, dz);
+  if (move.isGrab) {
+    const dy = Math.abs((defender.pos.y + 1.5) - (attacker.pos.y + move.hitY));
+    return flatDist <= move.range + 1.5 && dy <= move.yTol;
+  }
   if (flatDist > move.range + 0.95) return false;
   const dy = (defender.pos.y + (defender.crouching ? 0.6 : 1.5)) - (attacker.pos.y + move.hitY);
   if (Math.abs(dy) > move.yTol) return false;
@@ -1125,24 +1130,24 @@ const charGrid = document.getElementById('char-grid');
 Object.entries(CHARACTERS).forEach(([key, c]) => {
   const card = document.createElement('div');
   card.className = 'c-card' + (key === selectedCharKey ? ' selected' : '');
+  card.dataset.char = key;
   card.innerHTML = `<div class="c-name">${c.name}</div><div class="c-desc">${c.desc}</div>`;
   card.addEventListener('click', () => {
     selectedCharKey = key;
     document.getElementById('hub-char-val').textContent = c.name;
     document.querySelectorAll('.c-card').forEach(el => el.classList.toggle('selected', el.dataset.char === key));
-    card.classList.add('selected');
     applyCharacterMesh(getLocalFighter(), key);
     document.getElementById('player-label').textContent = `You (${c.name})`;
     openPanel('panel-hub');
   });
   charGrid.appendChild(card);
 });
-charGrid.querySelectorAll('.c-card').forEach((el, i) => { el.dataset.char = Object.keys(CHARACTERS)[i]; });
 
 const weaponGrid = document.getElementById('weapon-grid');
 Object.entries(WEAPONS).forEach(([key, w]) => {
   const card = document.createElement('div');
   card.className = 'w-card' + (key === selectedWeaponKey ? ' selected' : '');
+  card.dataset.weapon = key;
   card.innerHTML = `<div class="w-name">${w.name}</div><div class="w-stats">${w.summary}</div><div class="w-spec">${w.specialDesc}</div>`;
   card.addEventListener('click', () => {
     selectedWeaponKey = key;
@@ -1153,7 +1158,6 @@ Object.entries(WEAPONS).forEach(([key, w]) => {
   });
   weaponGrid.appendChild(card);
 });
-weaponGrid.querySelectorAll('.w-card').forEach((el, i) => { el.dataset.weapon = Object.keys(WEAPONS)[i]; });
 
 function resolveRPS(attackAction, defenderState, defenderAction, defenderCrouching) {
   if (attackAction === 'Special') return defenderState === 'Dodge' ? 'DODGED' : 'HIT';
@@ -1167,50 +1171,65 @@ function resolveRPS(attackAction, defenderState, defenderAction, defenderCrouchi
 }
 
 /* ============================================================================
-   6. GRAB, BREAKOUT, VFX & PROJECTILES
+   6. GRAB (0.5s STARTUP), MEGA SWING, BREAKOUT, VFX & PROJECTILES
 ============================================================================ */
 const vfxList = [], craters = [], projectiles = [], particles = [];
 
-function releaseHold(holder, shouldThrow = true) {
+function engageGrab(holder, target) {
+  holder.isHolding = true; holder.holdTimer = CONFIG.GRAB_DURATION; holder.heldTarget = target;
+  holder.state = 'Idle'; holder.action = null;
+  target.state = 'Grabbed'; target.action = null; target.blocking = false; target.breakoutPresses = 0; target.vel.set(0, 0, 0);
+  SFX.grab(); showCallout('GRABBED! (MASH Q / T MEGA SWING)', '#4ade80');
+  broadcastNet({ type: 'grabbed', holderSlot: holder.slotIndex, targetSlot: target.slotIndex });
+}
+
+function releaseHold(holder, shouldMegaSwing = true) {
   if (!holder.isHolding || !holder.heldTarget) return;
   const victim = holder.heldTarget;
   holder.isHolding = false; holder.holdTimer = 0; holder.heldTarget = null;
-  victim.state = 'Idle'; victim.breakoutPresses = 0;
-  if (shouldThrow) {
+  victim.state = 'Idle'; victim.action = null; victim.breakoutPresses = 0; victim.spiked = false;
+  if (shouldMegaSwing) {
     const dirX = Math.sin(holder.facingYaw), dirZ = Math.cos(holder.facingYaw);
-    victim.damage += 14;
-    const kbMag = 32 + victim.damage * 0.25;
-    victim.vel.set(dirX * kbMag, 14, dirZ * kbMag);
-    victim.grounded = false; victim.state = 'Hitstun'; victim.stateTimer = 0.65; victim.hitFlash = 0.16;
-    SFX.hit(victim.damage, true); shakeAmount = 0.85; spawnShockwave(victim.pos, 0x4ade80);
-    spawnDamagePopup(victim.pos.clone().add(new THREE.Vector3(0, 2.5, 0)), '+14 THROWN!', '#4ade80');
-    showCallout('THROWN!', '#4ade80');
-    broadcastNet({ type: 'throwRelease', targetSlot: victim.slotIndex, dx: dirX, dz: dirZ });
+    victim.damage += 20;
+    const kbMag = 48 + victim.damage * 0.36;
+    victim.vel.set(dirX * kbMag, 19, dirZ * kbMag);
+    victim.grounded = false; victim.state = 'Hitstun'; victim.stateTimer = 0.78; victim.hitFlash = 0.18;
+    SFX.hit(victim.damage, true); SFX.specialBoom(); shakeAmount = 1.25; spawnShockwave(victim.pos, 0xf97316, 6.2);
+    spawnDamagePopup(victim.pos.clone().add(new THREE.Vector3(0, 2.5, 0)), '+20 MEGA SWING!', '#fb923c');
+    showCallout('MEGA SWING!', '#fb923c');
+    broadcastNet({ type: 'megaSwingRelease', targetSlot: victim.slotIndex, dx: dirX, dz: dirZ });
   }
 }
 
 function releaseGrabbedFighter(victim, escaped = false) {
-  const holder = fighters.find(f => f.heldTarget === victim) || null;
-  if (holder) { holder.isHolding = false; holder.holdTimer = 0; holder.heldTarget = null; }
-  victim.breakoutPresses = 0; victim.state = 'Idle';
+  for (const f of fighters) {
+    if (f.heldTarget === victim) {
+      f.isHolding = false; f.holdTimer = 0; f.heldTarget = null;
+    }
+  }
+  victim.breakoutPresses = 0;
+  victim.state = 'Idle';
+  victim.action = null;
+  victim.spiked = false;
+  victim.blocking = false;
+  victim.pendingHeavyAction = null;
+  victim.chargeTime = 0;
+  victim.vel.set(0, escaped ? 10.5 : 0, 0);
+  victim.grounded = false;
+  victim.jumpsLeft = Math.max(1, victim.jumpsLeft);
   if (escaped) {
-    victim.vel.y = 9.5; victim.grounded = false; SFX.jump(true); spawnShockwave(victim.pos, 0xfde047, 3.4);
+    SFX.jump(true);
+    spawnShockwave(victim.pos, 0xfde047, 3.4);
     showCallout('BREAKOUT!', '#fde047');
     broadcastNet({ type: 'breakoutDone', targetSlot: victim.slotIndex });
   }
 }
 
-function tryGrabOrThrow(f) {
+function tryGrabOrMegaSwing(f) {
   if (f.isHolding) { releaseHold(f, true); return; }
-  if (f.state !== 'Idle' || f.blocking) return;
-  const opps = getOpponents(f).filter(o => f.pos.distanceTo(o.pos) <= CONFIG.GRAB_RANGE);
-  if (opps.length > 0) {
-    const target = opps[0];
-    f.isHolding = true; f.holdTimer = CONFIG.GRAB_DURATION; f.heldTarget = target;
-    target.state = 'Grabbed'; target.action = null; target.blocking = false; target.breakoutPresses = 0; target.vel.set(0, 0, 0);
-    SFX.grab(); showCallout('GRABBED! (Q/LMB TO THROW)', '#4ade80');
-    broadcastNet({ type: 'grabbed', holderSlot: f.slotIndex, targetSlot: target.slotIndex });
-  } else showCallout('TOO FAR', '#94a3b8');
+  if (f.state !== 'Idle' || f.blocking || f.blockBrokenTimer > 0) return;
+  tryAction(f, 'Grab');
+  showCallout('GOING FOR GRAB...', '#4ade80');
 }
 
 function resetFighterPosition(f, slotIdx) {
@@ -1292,7 +1311,7 @@ function spawnTelegraph(f, type) {
     const grp = new THREE.Group();
     const arc = new THREE.Mesh(new THREE.RingGeometry(Math.max(1.0, m.range * 0.42), m.range * 0.98, 32, 1, -m.arcAngle * 0.5, m.arcAngle), new THREE.MeshBasicMaterial({ color: cr > 0.05 ? 0xf97316 : 0xfde047, side: THREE.DoubleSide, transparent: true, opacity: 0.78 }));
     arc.rotation.x = -Math.PI / 2; grp.add(arc); grp.position.set(f.pos.x, f.pos.y + m.hitY, f.pos.z); grp.rotation.y = f.facingYaw - Math.PI / 2; scene.add(grp);
-    vfxList.push({ mesh: grp, life: Math.max(0.15, m.startup), maxLife: Math.max(0.15, m.startup), grow: 0.14 + cr * 0.25, isGroup: true });
+    vfxList.push({ mesh: grp, life: Math.max(0.18, m.startup), maxLife: Math.max(0.18, m.startup), grow: 0.10 + cr * 0.2, isGroup: true });
   } else if (type === 'CrouchAttack') {
     const ring = new THREE.Mesh(new THREE.RingGeometry(1.1, m.range * 0.98, 32), new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.75 }));
     ring.rotation.x = -Math.PI / 2; ring.position.set(f.pos.x, f.pos.y + 0.2, f.pos.z); scene.add(ring);
@@ -1304,11 +1323,22 @@ function spawnTelegraph(f, type) {
   } else if (type === 'Vertical') {
     const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.16 + cr * 0.4, 0.65 + cr * 1.2, 6.8 + cr * 4.5, 12), new THREE.MeshBasicMaterial({ color: cr > 0.05 ? 0xfde047 : 0xf97316, transparent: true, opacity: 0.78 }));
     pillar.position.set(f.pos.x + Math.sin(f.facingYaw) * 1.5, f.pos.y + 3.2, f.pos.z + Math.cos(f.facingYaw) * 1.5); scene.add(pillar);
-    vfxList.push({ mesh: pillar, life: 0.18, maxLife: 0.18, grow: 0.24 });
+    vfxList.push({ mesh: pillar, life: Math.max(0.22, m.startup), maxLife: Math.max(0.22, m.startup), grow: 0.18 });
   } else if (type === 'DownSmash') {
     const ring = new THREE.Mesh(new THREE.RingGeometry(m.range * 0.65, m.range * 0.98, 36), new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
     ring.rotation.x = -Math.PI / 2; ring.position.set(f.pos.x, f.pos.y + m.hitY, f.pos.z); scene.add(ring);
     vfxList.push({ mesh: ring, life: 0.18, maxLife: 0.18, grow: 0.28 + cr * 0.35 });
+  } else if (type === 'Grab') {
+    const grabCone = new THREE.Mesh(new THREE.ConeGeometry(1.75, m.range * 0.95, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0x4ade80, side: THREE.DoubleSide, transparent: true, opacity: 0.6 }));
+    grabCone.rotation.x = Math.PI / 2;
+    grabCone.position.set(f.pos.x + Math.sin(f.facingYaw) * (m.range * 0.52), f.pos.y + 1.5, f.pos.z + Math.cos(f.facingYaw) * (m.range * 0.52));
+    grabCone.rotation.y = f.facingYaw;
+    scene.add(grabCone);
+    vfxList.push({ mesh: grabCone, life: Math.max(0.28, m.startup), maxLife: Math.max(0.28, m.startup), grow: 0.22 });
+  } else if (type === 'Throw') {
+    const cone = new THREE.Mesh(new THREE.RingGeometry(0.8, m.range * 0.9, 24, 1, -m.arcAngle * 0.5, m.arcAngle), new THREE.MeshBasicMaterial({ color: 0xf97316, side: THREE.DoubleSide, transparent: true, opacity: 0.78 }));
+    cone.rotation.x = -Math.PI / 2; cone.position.set(f.pos.x, f.pos.y + 1.4, f.pos.z); cone.rotation.y = f.facingYaw - Math.PI / 2; scene.add(cone);
+    vfxList.push({ mesh: cone, life: Math.max(0.24, m.startup), maxLife: Math.max(0.24, m.startup), grow: 0.18 });
   }
   if (['Horizontal', 'CrouchAttack', 'JumpAttack'].includes(type)) {
     const spark = new THREE.Mesh(new THREE.OctahedronGeometry(0.45 + cr * 0.4, 0), new THREE.MeshBasicMaterial({ color: accentHex, transparent: true, opacity: 0.9 }));
@@ -1328,7 +1358,7 @@ function spawnSlashArc(f, type, move) {
       outer.rotation.x = -Math.PI / 2; grp.add(outer);
     }
     grp.position.set(f.pos.x, f.pos.y + move.hitY, f.pos.z); grp.rotation.y = f.facingYaw - Math.PI / 2; scene.add(grp);
-    vfxList.push({ mesh: grp, life: isHeavy ? 0.32 : 0.22, maxLife: isHeavy ? 0.32 : 0.22, grow: isHeavy ? 0.22 : 0.08, isGroup: true });
+    vfxList.push({ mesh: grp, life: isHeavy ? 0.34 : 0.25, maxLife: isHeavy ? 0.34 : 0.25, grow: isHeavy ? 0.18 : 0.06, isGroup: true });
   } else if (type === 'DownSmash') {
     const grp = new THREE.Group();
     const ring = new THREE.Mesh(new THREE.RingGeometry(rInner * 0.8, move.range, 40), new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide, transparent: true, opacity: 0.95 }));
@@ -1349,7 +1379,7 @@ function spawnSlashArc(f, type, move) {
       lance.rotation.x = Math.PI / 2; lance.position.set(0, move.range * 0.45, move.range * 0.45); grp.add(lance);
     }
     grp.position.set(f.pos.x + Math.sin(f.facingYaw) * 0.9, f.pos.y + move.hitY, f.pos.z + Math.cos(f.facingYaw) * 0.9); grp.rotation.y = f.facingYaw; scene.add(grp);
-    vfxList.push({ mesh: grp, life: isHeavy ? 0.32 : 0.24, maxLife: isHeavy ? 0.32 : 0.24, grow: isHeavy ? 0.2 : 0.08, isGroup: true });
+    vfxList.push({ mesh: grp, life: isHeavy ? 0.34 : 0.26, maxLife: isHeavy ? 0.34 : 0.26, grow: isHeavy ? 0.18 : 0.06, isGroup: true });
   } else if (type === 'Special') {
     const col = f.weaponKey === 'Axe' ? 0xf97316 : 0x38bdf8;
     const dome = new THREE.Mesh(new THREE.SphereGeometry(f.weaponKey === 'Axe' ? 4.4 : move.range * 0.45, 20, 14), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.72 }));
@@ -1361,9 +1391,9 @@ function spawnSlashArc(f, type, move) {
     ring.rotation.x = -Math.PI / 2; ring.position.set(f.pos.x, f.pos.y + move.hitY, f.pos.z); scene.add(ring);
     vfxList.push({ mesh: ring, life: 0.22, maxLife: 0.22, grow: 0.1 });
   } else if (type === 'Throw') {
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(1.4, move.range * 0.72, 16, 1, true), new THREE.MeshBasicMaterial({ color: move.color, side: THREE.DoubleSide, transparent: true, opacity: 0.72 }));
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(1.7, move.range * 0.9, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xf97316, side: THREE.DoubleSide, transparent: true, opacity: 0.82 }));
     cone.rotation.x = -Math.PI / 2; cone.position.set(f.pos.x + Math.sin(f.facingYaw) * (move.range * 0.45), f.pos.y + 1.5, f.pos.z + Math.cos(f.facingYaw) * (move.range * 0.45)); cone.rotation.y = f.facingYaw; scene.add(cone);
-    vfxList.push({ mesh: cone, life: 0.22, maxLife: 0.22, grow: 0.15 });
+    vfxList.push({ mesh: cone, life: 0.28, maxLife: 0.28, grow: 0.24 });
   }
 }
 
@@ -1388,9 +1418,9 @@ function spawnBlastBeam(pos, color) {
 /* ============================================================================
    7. MATCHMAKING & 4-PLAYER ONLINE MESH (PEERJS)
 ============================================================================ */
-let netRole = 'offline'; // 'offline' | 'host' | 'client' | 'mm'
+let netRole = 'offline';
 let peer = null, peerConns = new Map(), heartbeatInterval = null, lastSyncTime = 0, activeRoomCode = '';
-let mmSearchTimer = null, mmSlotIdx = 0;
+let mmSearchTimer = null;
 const PEER_CONFIG = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] } };
 
 function hasActiveNetPeers() { return Array.from(peerConns.values()).some(c => c && c.open); }
@@ -1485,7 +1515,8 @@ function bindPeerConnection(c, forcedSlot = null) {
       const att = fighters[msg.attackerSlot], def = fighters[msg.targetSlot];
       if (att && def) applySpearPull(att, def);
     } else if (msg.type === 'grabbed') {
-      const def = fighters[msg.targetSlot];
+      const holder = fighters[msg.holderSlot], def = fighters[msg.targetSlot];
+      if (holder && def) { holder.isHolding = true; holder.holdTimer = CONFIG.GRAB_DURATION; holder.heldTarget = def; }
       if (def) { def.state = 'Grabbed'; def.action = null; def.blocking = false; def.breakoutPresses = 0; if (def.slotIndex === localSlot) showCallout('GRABBED! (MASH Q)', '#f43f5e'); }
     } else if (msg.type === 'breakoutPress') {
       const def = fighters[msg.targetSlot];
@@ -1496,12 +1527,12 @@ function bindPeerConnection(c, forcedSlot = null) {
     } else if (msg.type === 'guardBreak') {
       const def = fighters[msg.targetSlot];
       if (def) { def.blocking = false; def.blockHp = 0; def.blockBrokenTimer = 2.6; def.state = 'Stagger'; def.stateTimer = 1.65; showCallout('BLOCK BROKEN!', '#4ade80'); }
-    } else if (msg.type === 'throwRelease') {
+    } else if (msg.type === 'megaSwingRelease') {
       const def = fighters[msg.targetSlot];
       if (def) {
-        def.damage += 14; const kbMag = 32 + def.damage * 0.25;
-        def.vel.set(msg.dx * kbMag, 14, msg.dz * kbMag); def.grounded = false; def.state = 'Hitstun'; def.stateTimer = 0.65; def.hitFlash = 0.16;
-        SFX.hit(def.damage, true); showCallout('THROWN!', '#f43f5e');
+        def.damage += 20; const kbMag = 48 + def.damage * 0.36;
+        def.vel.set(msg.dx * kbMag, 19, msg.dz * kbMag); def.grounded = false; def.state = 'Hitstun'; def.stateTimer = 0.78; def.hitFlash = 0.18;
+        SFX.hit(def.damage, true); showCallout('MEGA SWING!', '#f43f5e');
       }
     } else if (msg.type === 'parry') {
       const att = fighters[msg.attackerSlot];
@@ -1602,12 +1633,16 @@ document.getElementById('btn-cancel-net').addEventListener('click', () => {
 });
 
 /* ============================================================================
-   8. FULLSCREEN, PAUSE (ESC), INPUT & CAMERA
+   8. FULLSCREEN, PAUSE (ESC), INPUT & TAB-CLOSE GUARD
 ============================================================================ */
 let keys = {};
 function clearKeys() { keys = {}; const lp = getLocalFighter(); lp.blocking = false; lp.pendingHeavyAction = null; lp.chargeTime = 0; }
 let camYaw = -Math.PI / 2, camPitch = 0.24, lockedOn = false, gameActive = false, paused = false, shakeAmount = 0, hitstopTimer = 0, matchOver = false, isMouseDown = false, lastMouseX = 0, lastMouseY = 0, lastCtrlAt = 0;
 const overlay = document.getElementById('overlay'), pauseMenu = document.getElementById('pause-menu'), reticle = document.getElementById('reticle'), fsBtn = document.getElementById('fs-btn');
+
+window.addEventListener('beforeunload', (e) => {
+  if (gameActive && !matchOver) { e.preventDefault(); e.returnValue = ''; }
+});
 
 function setPaused(val) {
   if (!gameActive || matchOver) return;
@@ -1692,6 +1727,9 @@ window.addEventListener('mousemove', (e) => {
 window.addEventListener('mouseup', () => { isMouseDown = false; if (getLocalFighter().state === 'Charging') releaseHeavyCharge(); });
 
 window.addEventListener('keydown', (e) => {
+  if (gameActive && !matchOver && (e.ctrlKey || e.metaKey || e.altKey) && ['KeyW','KeyQ','KeyR','KeyT','KeyN','F4'].includes(e.code)) {
+    e.preventDefault();
+  }
   if (e.code === 'Escape' && gameActive && !matchOver) { e.preventDefault(); setPaused(!paused); return; }
   if (e.code === 'KeyM') { initAudio(); toggleAudio(); return; }
   if (e.code === 'ControlLeft' || e.code === 'ControlRight') {
@@ -1717,7 +1755,7 @@ window.addEventListener('keydown', (e) => {
       if (lp.breakoutPresses >= 3) releaseGrabbedFighter(lp, true);
       return;
     }
-    tryGrabOrThrow(lp);
+    tryGrabOrMegaSwing(lp);
   }
   if (e.code === 'Space' && lp.jumpsLeft > 0 && !['Hitstun','Stagger','Grabbed','Charging'].includes(lp.state) && !lp.blocking) {
     const isDouble = lp.jumpsLeft === 1; lp.vel.y = CONFIG.JUMP_VEL; lp.grounded = false; lp.jumpsLeft--;
@@ -1725,7 +1763,10 @@ window.addEventListener('keydown', (e) => {
   }
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { e.preventDefault(); triggerDodge(lp); }
   if (e.code === 'KeyF') tryAction(lp, 'Parry');
-  if (e.code === 'KeyT') tryAction(lp, 'Throw');
+  if (e.code === 'KeyT') {
+    if (lp.isHolding) releaseHold(lp, true);
+    else tryAction(lp, 'Throw');
+  }
   if (e.code === 'KeyR') triggerSpecial(lp);
 });
 
@@ -1761,6 +1802,7 @@ function tryAction(f, actionName) {
   f.action = actionName; f.hitRegistered = false; f.telegraphShown = false; f.stateTimer = 0;
   f.state = actionName === 'Parry' ? 'Parry' : (actionName === 'Dodge' ? 'Dodge' : (m.startup > 0 ? 'Startup' : 'Active'));
   if (actionName === 'Dodge') SFX.dodge();
+  if (actionName === 'Throw') SFX.charge();
   return true;
 }
 
@@ -1822,7 +1864,7 @@ function applySmashHit(attacker, defender, move, isGuardBreak = false) {
   hitstopTimer = (dmg >= 20 || move.isSpike || dmgScale > 1.2) ? 0.095 : CONFIG.HITSTOP;
   shakeAmount = Math.min(1.6, 0.28 + defender.damage * 0.006 + cRatio * 0.35);
   spawnShockwave(defender.pos, move.color, 4.5 + cRatio * 4.5);
-  spawnDamagePopup(defender.pos.clone().add(new THREE.Vector3(0, 2.5, 0)), move.isSpike ? `+${dmg} SPIKE!` : (cRatio > 0.05 ? `+${dmg} HEAVY ${Math.round(cRatio * 100)}%!` : `+${dmg}`), isGuardBreak || move.isSpike ? '#f43f5e' : '#fde047');
+  spawnDamagePopup(defender.pos.clone().add(new THREE.Vector3(0, 2.5, 0)), move.isSpike ? `+${dmg} SPIKE!` : (attacker.action === 'Throw' ? `+${dmg} MEGA SWING!` : (cRatio > 0.05 ? `+${dmg} HEAVY ${Math.round(cRatio * 100)}%!` : `+${dmg}`)), isGuardBreak || move.isSpike ? '#f43f5e' : '#fde047');
   if (dmg >= 14 || isGuardBreak || cRatio > 0.1) spawnCrater(defender.pos, dmg >= 20 ? 5.8 + cRatio * 3 : 3.2 + cRatio * 2.5, 0xffffff);
   if (isGuardBreak) showCallout('GUARD BREAK!', '#f43f5e');
 }
@@ -1879,13 +1921,18 @@ function updateCombatState(f, dt) {
   else if (f.stateTimer < m.startup + m.active) {
     if (!['Parry', 'Dodge'].includes(f.state)) f.state = 'Active';
     if (f.stateTimer - dt < m.startup && m.range > 0) {
-      if (f.action !== 'Special' || ['Hammer', 'Axe'].includes(f.weaponKey)) { SFX.swing(f.action, (f.heavyChargeRatio || 0) > 0.05); spawnSlashArc(f, f.action, m); }
+      if (f.action === 'Grab') SFX.grab();
+      else if (f.action !== 'Special' || ['Hammer', 'Axe'].includes(f.weaponKey)) { SFX.swing(f.action, (f.heavyChargeRatio || 0) > 0.05); spawnSlashArc(f, f.action, m); }
       if (['Vertical', 'CrouchAttack', 'DownSmash'].includes(f.action)) { spawnShockwave(f.pos, m.color, 4 + (f.heavyChargeRatio || 0) * 4); spawnCrater(f.pos.clone().add(new THREE.Vector3(Math.sin(f.facingYaw) * 1.6, 0, Math.cos(f.facingYaw) * 1.6)), 3.0, 0xffffff); }
     }
     if (!f.hitRegistered && m.range > 0 && !f.isRemote) {
       for (const opponent of getOpponents(f)) {
         if (isHitInsideArc(f, opponent, m)) {
           f.hitRegistered = true;
+          if (m.isGrab) {
+            engageGrab(f, opponent);
+            break;
+          }
           const outcome = resolveRPS(f.action, opponent.state, opponent.action, opponent.crouching);
           const hDmg = f.heavyDmgScale || 1, hKb = f.heavyKbScale || 1, cRatio = f.heavyChargeRatio || 0;
           if (outcome === 'PARRY') { f.state = 'Stagger'; f.stateTimer = 0.9; shakeAmount = 0.55; SFX.parry(); spawnShockwave(opponent.pos, 0x22d3ee); showCallout('PARRY!', '#22d3ee'); broadcastNet({ type: 'parry', attackerSlot: f.slotIndex }); }
@@ -1907,39 +1954,123 @@ function updateCombatState(f, dt) {
 function animateFighter(f, dt) {
   if (!f.activeInMatch) return;
   const m = f.action ? getMoveData(f.weaponKey, f.action, f.heavyChargeRatio || 0) : null;
-  const t = m && f.stateTimer >= 0 ? Math.min(1, f.stateTimer / (m.startup + m.active + m.recovery)) : 0;
+  const total = m ? (m.startup + m.active + m.recovery) : 1;
+  const t = m && f.stateTimer >= 0 ? Math.min(1, f.stateTimer / total) : 0;
+  const startupRatio = m && m.startup > 0 ? Math.min(1, f.stateTimer / m.startup) : 1;
+  const activeRatio = m && m.active > 0 ? clamp01((f.stateTimer - m.startup) / m.active) : 0;
+  const recRatio = m && m.recovery > 0 ? clamp01((f.stateTimer - m.startup - m.active) / m.recovery) : 0;
   const isHeavy = (f.heavyChargeRatio || 0) > 0.05;
-  let bodyY = f.crouching ? 0.42 : 1.12, torsoRotX = f.crouching ? 0.55 : 0.08, torsoRotY = -0.25, torsoRotZ = 0;
-  let rArmX = -0.55, rArmZ = -0.25, lArmX = -0.35, lArmZ = 0.25, hamX = 0.2;
+
+  let targetBodyY = f.crouching ? 0.42 : 1.12, targetTorsoX = f.crouching ? 0.55 : 0.08, targetTorsoY = -0.25, targetTorsoZ = 0;
+  let targetRArmX = -0.55, targetRArmZ = -0.25, targetLArmX = -0.35, targetLArmZ = 0.25, targetHamX = 0.2;
+
   const speed = Math.hypot(f.vel.x, f.vel.z);
   if (f.grounded && speed > 1.2 && f.state === 'Idle' && !f.blocking) {
-    f.runCycle += dt * 11.5; f.leftLegPivot.rotation.x = Math.sin(f.runCycle) * 0.7; f.rightLegPivot.rotation.x = -Math.sin(f.runCycle) * 0.7; bodyY += Math.abs(Math.cos(f.runCycle)) * 0.12;
+    f.runCycle += dt * 11.5; f.leftLegPivot.rotation.x = Math.sin(f.runCycle) * 0.7; f.rightLegPivot.rotation.x = -Math.sin(f.runCycle) * 0.7; targetBodyY += Math.abs(Math.cos(f.runCycle)) * 0.12;
   } else { f.leftLegPivot.rotation.x *= 0.85; f.rightLegPivot.rotation.x *= 0.85; }
 
-  if (f.blocking) { rArmX = -1.65; lArmX = -1.65; torsoRotX = 0.18; }
+  if (f.blocking) { targetRArmX = -1.65; targetLArmX = -1.65; targetTorsoX = 0.18; }
   else if (f.state === 'Charging') {
     const cr = f.chargeTime / CONFIG.MAX_CHARGE;
-    if (f.pendingHeavyAction === 'DownSmash') { bodyY = 1.65 + cr * 0.4; torsoRotX = -0.55; rArmX = lArmX = -3.1; hamX = -0.6; }
-    else if (f.pendingHeavyAction === 'Vertical') { torsoRotX = -0.45 - cr * 0.35; rArmX = -3.05; lArmX = -2.8; }
-    else { torsoRotY = -1.65 - cr * 0.45; rArmX = -2.2; hamX = -0.55; }
+    if (f.pendingHeavyAction === 'DownSmash') { targetBodyY = 1.65 + cr * 0.4; targetTorsoX = -0.55; targetRArmX = targetLArmX = -3.1; targetHamX = -0.6; }
+    else if (f.pendingHeavyAction === 'Vertical') { targetTorsoX = -0.45 - cr * 0.35; targetRArmX = -3.05; targetLArmX = -2.8; }
+    else { targetTorsoY = -1.65 - cr * 0.45; targetRArmX = -2.2; targetHamX = -0.55; }
   }
-  else if (f.isHolding) { rArmX = lArmX = -2.95; torsoRotX = -0.15; }
-  else if (f.state === 'Grabbed') { torsoRotX = 0.55; torsoRotZ = Math.sin(performance.now() * 0.025) * 0.25; }
-  else if (['Stagger', 'Hitstun'].includes(f.state)) { torsoRotX = -0.45; rArmX = lArmX = -1.6; }
-  else if (f.action === 'DownSmash') {
-    if (isHeavy) { bodyY = t < 0.35 ? 1.9 : 0.38; torsoRotY = t * Math.PI * 3.5; torsoRotX = t < 0.35 ? -0.4 : 0.95; rArmX = lArmX = -1.3; hamX = 1.45; }
-    else { torsoRotX = t < 0.35 ? -0.35 : (t < 0.72 ? 0.85 : 0.25); hamX = t < 0.72 ? 1.25 : 0.2; }
+  else if (f.isHolding) { targetRArmX = targetLArmX = -2.95; targetTorsoX = -0.15; }
+  else if (f.state === 'Grabbed') { targetTorsoX = 0.55; targetTorsoZ = Math.sin(performance.now() * 0.025) * 0.25; }
+  else if (['Stagger', 'Hitstun'].includes(f.state)) { targetTorsoX = -0.45; targetRArmX = targetLArmX = -1.6; }
+  else if (f.action === 'Grab') {
+    if (f.state === 'Startup') {
+      const pull = smoothstep(0, 0.45, startupRatio);
+      const reach = smoothstep(0.45, 1.0, startupRatio);
+      targetTorsoY = -0.25 * pull + 0.1 * reach;
+      targetTorsoX = -0.12 * pull + 0.72 * reach;
+      targetRArmX = targetLArmX = -1.2 * pull - 1.75 * reach;
+      targetRArmZ = -0.35 * (1 - reach); targetLArmZ = 0.35 * (1 - reach);
+      targetBodyY = 1.12 - 0.14 * reach;
+    } else if (f.state === 'Active') {
+      targetTorsoX = 0.88; targetRArmX = targetLArmX = -2.95; targetRArmZ = 0.22; targetLArmZ = -0.22;
+    } else {
+      targetTorsoX = 0.88 * (1 - recRatio); targetRArmX = -2.95 * (1 - recRatio) - 0.55 * recRatio;
+    }
+  } else if (f.action === 'Throw') {
+    if (f.state === 'Startup') {
+      const wind = smoothstep(0, 1, startupRatio);
+      targetTorsoY = -1.35 * wind; targetTorsoX = -0.22 * wind; targetRArmX = targetLArmX = -2.25 * wind; targetHamX = -0.5;
+    } else if (f.state === 'Active') {
+      const e = easeOutCubic(activeRatio);
+      targetTorsoY = THREE.MathUtils.lerp(-1.35, 2.15, e); targetTorsoX = 0.35; targetRArmX = targetLArmX = -1.35; targetHamX = 0.35;
+    } else {
+      targetTorsoY = THREE.MathUtils.lerp(2.15, -0.25, recRatio);
+    }
+  } else if (f.action === 'DownSmash') {
+    if (isHeavy) { targetBodyY = t < 0.35 ? 1.9 : 0.38; targetTorsoY = t * Math.PI * 3.5; targetTorsoX = t < 0.35 ? -0.4 : 0.95; targetRArmX = targetLArmX = -1.3; targetHamX = 1.45; }
+    else { targetTorsoX = t < 0.35 ? -0.35 : (t < 0.72 ? 0.85 : 0.25); targetHamX = t < 0.72 ? 1.25 : 0.2; }
   } else if (f.action === 'Horizontal') {
-    if (isHeavy) { torsoRotY = t < 0.28 ? -2.0 : (t < 0.72 ? 2.35 : 1.0); torsoRotX = 0.28; rArmX = -1.65; lArmX = -1.1; hamX = 0.35; }
-    else { torsoRotY = t < 0.3 ? -1.35 : (t < 0.65 ? 1.45 : 0.7); rArmX = -1.5; }
+    const windEase = smoothstep(0, 1, startupRatio);
+    const swingEase = easeOutCubic(activeRatio);
+    const recEase = smoothstep(0, 1, recRatio);
+    if (f.state === 'Startup') {
+      targetTorsoY = THREE.MathUtils.lerp(-0.25, -1.72, windEase);
+      targetTorsoX = THREE.MathUtils.lerp(0.08, 0.22, windEase);
+      targetRArmX = THREE.MathUtils.lerp(-0.55, -1.45, windEase);
+      targetLArmX = THREE.MathUtils.lerp(-0.35, -1.15, windEase);
+      targetRArmZ = -0.65 * windEase;
+      targetHamX = THREE.MathUtils.lerp(0.2, -0.55, windEase);
+    } else if (f.state === 'Active') {
+      const endYaw = isHeavy ? 2.45 : 1.78;
+      targetTorsoY = THREE.MathUtils.lerp(-1.72, endYaw, swingEase);
+      targetTorsoX = THREE.MathUtils.lerp(0.22, 0.34, swingEase);
+      targetRArmX = THREE.MathUtils.lerp(-1.45, -1.18, swingEase);
+      targetLArmX = THREE.MathUtils.lerp(-1.15, -0.85, swingEase);
+      targetRArmZ = THREE.MathUtils.lerp(-0.65, 0.52, swingEase);
+      targetHamX = THREE.MathUtils.lerp(-0.55, 0.25, swingEase);
+    } else {
+      const startYaw = isHeavy ? 2.45 : 1.78;
+      targetTorsoY = THREE.MathUtils.lerp(startYaw, -0.25, recEase);
+      targetTorsoX = THREE.MathUtils.lerp(0.34, 0.08, recEase);
+      targetRArmZ = THREE.MathUtils.lerp(0.52, -0.25, recEase);
+      targetHamX = THREE.MathUtils.lerp(0.25, 0.2, recEase);
+    }
   } else if (['Vertical', 'JumpAttack'].includes(f.action)) {
-    if (isHeavy) { bodyY = t < 0.35 ? 1.55 : 0.82; torsoRotX = t < 0.35 ? -0.85 : 0.78; rArmX = lArmX = t < 0.35 ? -3.15 : -0.25; hamX = 1.1; }
-    else { torsoRotX = t < 0.32 ? -0.32 : 0.52; rArmX = t < 0.32 ? -2.8 : -0.4; }
-  } else if (f.action === 'CrouchAttack') { bodyY = 0.38; torsoRotY = t * Math.PI * 2.2; }
-  else if (f.action === 'Parry') { rArmX = -1.6; rArmZ = 0.55; lArmX = -1.4; lArmZ = -0.5; }
+    const windEase = smoothstep(0, 1, startupRatio);
+    const smashEase = easeOutCubic(activeRatio);
+    const recEase = smoothstep(0, 1, recRatio);
+    if (f.state === 'Startup') {
+      targetBodyY = THREE.MathUtils.lerp(1.12, 1.36, windEase);
+      targetTorsoX = THREE.MathUtils.lerp(0.08, -0.68, windEase);
+      targetTorsoY = THREE.MathUtils.lerp(-0.25, -0.58, windEase);
+      targetRArmX = THREE.MathUtils.lerp(-0.55, -3.12, windEase);
+      targetLArmX = THREE.MathUtils.lerp(-0.35, -2.92, windEase);
+      targetHamX = THREE.MathUtils.lerp(0.2, -0.65, windEase);
+    } else if (f.state === 'Active') {
+      targetBodyY = THREE.MathUtils.lerp(1.36, isHeavy ? 0.78 : 0.94, smashEase);
+      targetTorsoX = THREE.MathUtils.lerp(-0.68, isHeavy ? 0.92 : 0.74, smashEase);
+      targetTorsoY = THREE.MathUtils.lerp(-0.58, 0.12, smashEase);
+      targetRArmX = THREE.MathUtils.lerp(-3.12, -0.45, smashEase);
+      targetLArmX = THREE.MathUtils.lerp(-2.92, -0.65, smashEase);
+      targetHamX = THREE.MathUtils.lerp(-0.65, isHeavy ? 1.15 : 0.85, smashEase);
+    } else {
+      targetBodyY = THREE.MathUtils.lerp(isHeavy ? 0.78 : 0.94, 1.12, recEase);
+      targetTorsoX = THREE.MathUtils.lerp(isHeavy ? 0.92 : 0.74, 0.08, recEase);
+      targetTorsoY = THREE.MathUtils.lerp(0.12, -0.25, recEase);
+      targetRArmX = THREE.MathUtils.lerp(-0.45, -0.55, recEase);
+      targetLArmX = THREE.MathUtils.lerp(-0.65, -0.35, recEase);
+      targetHamX = THREE.MathUtils.lerp(isHeavy ? 1.15 : 0.85, 0.2, recEase);
+    }
+  } else if (f.action === 'CrouchAttack') { targetBodyY = 0.38; targetTorsoY = t * Math.PI * 2.2; }
+  else if (f.action === 'Parry') { targetRArmX = -1.6; targetRArmZ = 0.55; targetLArmX = -1.4; targetLArmZ = -0.5; }
 
-  f.bodyPivot.position.y += (bodyY - f.bodyPivot.position.y) * 0.35;
-  f.bodyPivot.rotation.set(torsoRotX, torsoRotY, torsoRotZ); f.rightArmPivot.rotation.set(rArmX, 0, rArmZ); f.leftArmPivot.rotation.set(lArmX, 0, lArmZ); f.hammerPivot.rotation.set(hamX, 0, 0);
+  const blend = f.action === 'Horizontal' || f.action === 'Vertical' ? 0.58 : 0.36;
+  f.bodyPivot.position.y += (targetBodyY - f.bodyPivot.position.y) * blend;
+  f.bodyPivot.rotation.x += (targetTorsoX - f.bodyPivot.rotation.x) * blend;
+  f.bodyPivot.rotation.y += (targetTorsoY - f.bodyPivot.rotation.y) * blend;
+  f.bodyPivot.rotation.z += (targetTorsoZ - f.bodyPivot.rotation.z) * blend;
+  f.rightArmPivot.rotation.x += (targetRArmX - f.rightArmPivot.rotation.x) * blend;
+  f.rightArmPivot.rotation.z += (targetRArmZ - f.rightArmPivot.rotation.z) * blend;
+  f.leftArmPivot.rotation.x  += (targetLArmX - f.leftArmPivot.rotation.x) * blend;
+  f.leftArmPivot.rotation.z  += (targetLArmZ - f.leftArmPivot.rotation.z) * blend;
+  f.hammerPivot.rotation.x   += (targetHamX - f.hammerPivot.rotation.x) * blend;
   f.root.position.copy(f.pos); f.root.rotation.y = f.facingYaw;
 }
 
@@ -1996,7 +2127,7 @@ function updateAI(f, dt) {
     else if (flatDist < 6.0) {
       const r = Math.random();
       if (r < 0.20) tryAction(f, 'Horizontal'); else if (r < 0.36) tryAction(f, 'Vertical'); else if (r < 0.50) tryAction(f, 'DownSmash');
-      else if (r < 0.62) tryAction(f, 'CrouchAttack'); else if (r < 0.74) tryAction(f, 'Parry'); else if (r < 0.84) tryAction(f, 'Throw');
+      else if (r < 0.62) tryAction(f, 'CrouchAttack'); else if (r < 0.74) tryAction(f, 'Parry'); else if (r < 0.84) tryAction(f, 'Grab');
       else if (r < 0.91 && f.specialCooldown <= 0) triggerSpecial(f); else triggerDodge(f, Math.random() < 0.5 ? 1 : -1);
     }
     f.aiCooldown = 1.1 + Math.random() * 0.85;
@@ -2009,7 +2140,7 @@ function updateHUD() {
   const lp = getLocalFighter();
   const pPct = document.getElementById('player-pct');
   pPct.textContent = `${lp.damage}%`; pPct.style.color = pctColor(lp.damage);
-  document.getElementById('player-state').textContent = lp.state === 'Grabbed' ? `GRABBED (${lp.breakoutPresses}/3)` : (lp.state === 'Charging' ? `CHARGE ${Math.round((lp.chargeTime / CONFIG.MAX_CHARGE) * 100)}%` : (lp.blocking ? 'BLOCKING' : (lp.crouching && lp.state === 'Idle' ? 'DUCK' : (lp.action || lp.state).toUpperCase())));
+  document.getElementById('player-state').textContent = lp.state === 'Grabbed' ? `GRABBED (${lp.breakoutPresses}/3)` : (lp.isHolding ? 'HOLDING (T SWING)' : (lp.state === 'Charging' ? `CHARGE ${Math.round((lp.chargeTime / CONFIG.MAX_CHARGE) * 100)}%` : (lp.blocking ? 'BLOCKING' : (lp.crouching && lp.state === 'Idle' ? 'DUCK' : (lp.action || lp.state).toUpperCase()))));
   const w = WEAPONS[lp.weaponKey] || WEAPONS.Hammer;
   document.getElementById('special-bar-fill').style.width = `${Math.max(0, Math.min(100, 100 * (1 - lp.specialCooldown / CONFIG.SPECIAL_COOLDOWN)))}%`;
   document.getElementById('special-label').textContent = lp.specialCooldown > 0 ? `R: ${lp.specialCooldown.toFixed(1)}s` : `R: ${w.specialName}`;
