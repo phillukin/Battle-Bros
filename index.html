@@ -9,6 +9,14 @@
   body { overflow: hidden; background: #1e3a8a; font-family: 'Segoe UI', system-ui, sans-serif; color: #fff; }
   #hud { position: fixed; inset: 0; pointer-events: none; }
 
+  #audio-btn {
+    position: fixed; top: 18px; left: 18px; pointer-events: auto; cursor: pointer;
+    background: rgba(15, 23, 42, 0.88); border: 2px solid #fde047;
+    border-radius: 8px; padding: 7px 14px; font-size: 12px; font-weight: 800;
+    letter-spacing: 0.8px; color: #fde047; z-index: 25;
+  }
+  #audio-btn:hover { background: rgba(30, 41, 59, 0.95); }
+
   #reticle {
     position: fixed; left: 50%; top: 50%; width: 22px; height: 22px;
     transform: translate(-50%, -50%); pointer-events: none;
@@ -69,6 +77,18 @@
     border: 1px solid rgba(255,255,255,0.2);
   }
 
+  #special-wrap { min-width: 118px; }
+  #special-label { font-size: 10px; font-weight: 800; letter-spacing: 0.8px; color: #fde047; margin-bottom: 4px; }
+  #special-bar-bg {
+    width: 118px; height: 9px; border-radius: 5px;
+    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.25); overflow: hidden;
+  }
+  #special-bar-fill {
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, #f97316, #fde047);
+    transition: width 0.08s linear;
+  }
+
   .stocks { display: flex; gap: 6px; margin-top: 4px; }
   .stock-dot {
     width: 12px; height: 12px; border-radius: 50%;
@@ -76,6 +96,17 @@
   }
   .stock-dot.enemy { background: #f43f5e; box-shadow: 0 0 8px #f43f5e; }
   .stock-dot.lost { background: rgba(255,255,255,0.18); box-shadow: none; }
+
+  .dmg-pop {
+    position: fixed; font-size: 26px; font-weight: 900; font-style: italic;
+    pointer-events: none; transform: translate(-50%, -50%);
+    text-shadow: 2px 2px 0 #0f172a, -1px -1px 0 #0f172a;
+    animation: popUp 0.65s ease-out forwards; z-index: 15;
+  }
+  @keyframes popUp {
+    0%   { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
+    100% { opacity: 0; transform: translate(-50%, -140%) scale(0.95); }
+  }
 
   #legend {
     position: fixed; bottom: 18px; left: 18px;
@@ -133,6 +164,7 @@
 </head>
 <body>
 <div id="hud">
+  <button id="audio-btn">🔊 SOUND: ON (M)</button>
   <div id="room-badge">ROOM <span id="room-code-text">----</span></div>
 
   <div id="enemy-card">
@@ -153,6 +185,10 @@
       <div class="stocks" id="player-stocks"></div>
     </div>
     <div class="state-pill" id="player-state">IDLE</div>
+    <div id="special-wrap">
+      <div id="special-label">R: METEOR READY</div>
+      <div id="special-bar-bg"><div id="special-bar-fill"></div></div>
+    </div>
     <div class="pct" id="player-pct">0%</div>
   </div>
 
@@ -161,13 +197,13 @@
     <b>Space</b> Double Jump &nbsp;|&nbsp; <b>C</b> Duck (Under Gold) &nbsp;|&nbsp; <b>Ctrl + WASD</b> Dodge<br>
     <b>LMB</b> <span style="color:#fde047">Horizontal (Gold)</span> &nbsp;|&nbsp; <b>RMB</b> <span style="color:#fb923c">Vertical (Orange)</span><br>
     <b>C + LMB</b> <span style="color:#38bdf8">Low Sweep</span> &nbsp;|&nbsp; <b>Air + LMB</b> <span style="color:#c084fc">Jump Cleave</span><br>
-    <b>F</b> <span style="color:#22d3ee">Parry</span> &nbsp;|&nbsp; <b>R</b> <span style="color:#f43f5e">Throw (Breaks Parry)</span>
+    <b>F</b> <span style="color:#22d3ee">Parry</span> &nbsp;|&nbsp; <b>R</b> <span style="color:#fde047">Meteor Special</span> &nbsp;|&nbsp; <b>T</b> <span style="color:#f43f5e">Throw</span> &nbsp;|&nbsp; <b>M</b> Audio
   </div>
 </div>
 
 <div id="overlay">
   <h1>SMASH ARENA 3D</h1>
-  <p>Anime Cel-Shaded • RPS Combat • Online Room Codes</p>
+  <p>Anime Cel-Shaded • RPS Combat • Online Room Codes • Audio + BGM</p>
   <div class="menu-row">
     <button class="btn btn-ai" id="btn-ai">1P VS AI</button>
     <button class="btn btn-host" id="btn-host">HOST ONLINE</button>
@@ -197,12 +233,280 @@
 import * as THREE from 'three';
 
 /* ============================================================================
+   0. WEB AUDIO SYNTHESIZER (SFX + 138 BPM ANIME ARENA BGM)
+============================================================================ */
+let audioCtx = null;
+let masterGain = null;
+let bgmGain = null;
+let sfxGain = null;
+let soundEnabled = true;
+let bgmTimer = null;
+let bgmStep = 0;
+
+function initAudio() {
+  if (!audioCtx) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    audioCtx = new AudioContext();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = soundEnabled ? 0.55 : 0;
+    masterGain.connect(audioCtx.destination);
+
+    bgmGain = audioCtx.createGain();
+    bgmGain.gain.value = 0.24;
+    bgmGain.connect(masterGain);
+
+    sfxGain = audioCtx.createGain();
+    sfxGain.gain.value = 0.85;
+    sfxGain.connect(masterGain);
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+}
+
+function toggleAudio() {
+  soundEnabled = !soundEnabled;
+  if (masterGain && audioCtx) {
+    masterGain.gain.setTargetAtTime(soundEnabled ? 0.55 : 0, audioCtx.currentTime, 0.03);
+  }
+  document.getElementById('audio-btn').textContent = soundEnabled ? '🔊 SOUND: ON (M)' : '🔇 SOUND: OFF (M)';
+}
+document.getElementById('audio-btn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  initAudio();
+  toggleAudio();
+});
+
+function createNoiseBuffer(duration = 0.2) {
+  const len = Math.floor(audioCtx.sampleRate * duration);
+  const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  return buf;
+}
+
+const SFX = {
+  swing(type) {
+    if (!audioCtx || !soundEnabled) return;
+    const now = audioCtx.currentTime;
+    const dur = type === 'Vertical' || type === 'Special' ? 0.26 : 0.16;
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = createNoiseBuffer(dur);
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    const startF = type === 'Special' ? 750 : (type === 'Vertical' ? 950 : (type === 'CrouchAttack' ? 1400 : 1200));
+    const endF   = type === 'Special' ? 140 : (type === 'Vertical' ? 220 : 380);
+    filter.frequency.setValueAtTime(startF, now);
+    filter.frequency.exponentialRampToValueAtTime(endF, now + dur);
+    filter.Q.value = 1.6;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(type === 'Special' ? 0.48 : 0.32, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    noise.connect(filter); filter.connect(g); g.connect(sfxGain);
+    noise.start(now); noise.stop(now + dur);
+  },
+  specialBoom() {
+    if (!audioCtx || !soundEnabled) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(220, now);
+    osc.frequency.exponentialRampToValueAtTime(36, now + 0.42);
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.7, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+    osc.connect(g); g.connect(sfxGain);
+    osc.start(now); osc.stop(now + 0.46);
+  },
+  hit(dmgPercent = 0, isHeavy = false) {
+    if (!audioCtx || !soundEnabled) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    osc.type = 'triangle';
+    const pitch = Math.min(260, 140 + dmgPercent * 0.65);
+    osc.frequency.setValueAtTime(pitch, now);
+    osc.frequency.exponentialRampToValueAtTime(42, now + 0.18);
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(isHeavy ? 0.78 : 0.55, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    osc.connect(g); g.connect(sfxGain);
+    osc.start(now); osc.stop(now + 0.24);
+
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = createNoiseBuffer(0.11);
+    const f = audioCtx.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.setValueAtTime(2200, now);
+    const ng = audioCtx.createGain();
+    ng.gain.setValueAtTime(0.38, now);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    noise.connect(f); f.connect(ng); ng.connect(sfxGain);
+    noise.start(now); noise.stop(now + 0.12);
+  },
+  parry() {
+    if (!audioCtx || !soundEnabled) return;
+    const now = audioCtx.currentTime;
+    [880, 1320, 1760].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.04, now + 0.35);
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.24 / (i + 1), now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+      osc.connect(g); g.connect(sfxGain);
+      osc.start(now); osc.stop(now + 0.44);
+    });
+  },
+  dodge() {
+    if (!audioCtx || !soundEnabled) return;
+    const now = audioCtx.currentTime;
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = createNoiseBuffer(0.15);
+    const f = audioCtx.createBiquadFilter();
+    f.type = 'highpass'; f.frequency.setValueAtTime(900, now);
+    f.frequency.exponentialRampToValueAtTime(2800, now + 0.14);
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.2, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    noise.connect(f); f.connect(g); g.connect(sfxGain);
+    noise.start(now); noise.stop(now + 0.16);
+  },
+  jump(isDouble = false) {
+    if (!audioCtx || !soundEnabled) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sine';
+    const base = isDouble ? 360 : 220;
+    osc.frequency.setValueAtTime(base, now);
+    osc.frequency.exponentialRampToValueAtTime(base * 2.1, now + 0.13);
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.18, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    osc.connect(g); g.connect(sfxGain);
+    osc.start(now); osc.stop(now + 0.15);
+  },
+  ko() {
+    if (!audioCtx || !soundEnabled) return;
+    const now = audioCtx.currentTime;
+    const boom = audioCtx.createOscillator();
+    boom.type = 'sawtooth';
+    boom.frequency.setValueAtTime(160, now);
+    boom.frequency.exponentialRampToValueAtTime(28, now + 0.55);
+    const bg = audioCtx.createGain();
+    bg.gain.setValueAtTime(0.55, now);
+    bg.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+    boom.connect(bg); bg.connect(sfxGain);
+    boom.start(now); boom.stop(now + 0.62);
+
+    const siren = audioCtx.createOscillator();
+    siren.type = 'square';
+    siren.frequency.setValueAtTime(520, now);
+    siren.frequency.exponentialRampToValueAtTime(1080, now + 0.25);
+    siren.frequency.exponentialRampToValueAtTime(420, now + 0.55);
+    const sg = audioCtx.createGain();
+    sg.gain.setValueAtTime(0.16, now);
+    sg.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+    siren.connect(sg); sg.connect(sfxGain);
+    siren.start(now); siren.stop(now + 0.6);
+  },
+  duck() {
+    if (!audioCtx || !soundEnabled) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(620, now);
+    osc.frequency.exponentialRampToValueAtTime(340, now + 0.08);
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.14, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    osc.connect(g); g.connect(sfxGain);
+    osc.start(now); osc.stop(now + 0.1);
+  }
+};
+
+const BASS_NOTES = [110, 110, 130.81, 110, 146.83, 146.83, 130.81, 98, 110, 110, 130.81, 164.81, 146.83, 130.81, 123.47, 98];
+const LEAD_NOTES = [440, 0, 523.25, 587.33, 659.25, 0, 587.33, 523.25, 440, 0, 659.25, 0, 783.99, 659.25, 587.33, 523.25];
+
+function playBGMBeat() {
+  if (!audioCtx || !soundEnabled) return;
+  const now = audioCtx.currentTime;
+  const step = bgmStep % 16;
+
+  if (step % 4 === 0) {
+    const k = audioCtx.createOscillator();
+    k.frequency.setValueAtTime(145, now);
+    k.frequency.exponentialRampToValueAtTime(42, now + 0.12);
+    const kg = audioCtx.createGain();
+    kg.gain.setValueAtTime(0.65, now);
+    kg.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+    k.connect(kg); kg.connect(bgmGain);
+    k.start(now); k.stop(now + 0.14);
+  }
+  if (step === 4 || step === 12) {
+    const sn = audioCtx.createBufferSource();
+    sn.buffer = createNoiseBuffer(0.09);
+    const sf = audioCtx.createBiquadFilter();
+    sf.type = 'highpass'; sf.frequency.value = 1200;
+    const sg = audioCtx.createGain();
+    sg.gain.setValueAtTime(0.28, now);
+    sg.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    sn.connect(sf); sf.connect(sg); sg.connect(bgmGain);
+    sn.start(now); sn.stop(now + 0.1);
+  }
+  if (step % 2 === 1) {
+    const hh = audioCtx.createBufferSource();
+    hh.buffer = createNoiseBuffer(0.04);
+    const hf = audioCtx.createBiquadFilter();
+    hf.type = 'highpass'; hf.frequency.value = 5000;
+    const hg = audioCtx.createGain();
+    hg.gain.setValueAtTime(0.11, now);
+    hg.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+    hh.connect(hf); hf.connect(hg); hg.connect(bgmGain);
+    hh.start(now); hh.stop(now + 0.045);
+  }
+  const bFreq = BASS_NOTES[step];
+  const bass = audioCtx.createOscillator();
+  bass.type = 'sawtooth';
+  bass.frequency.setValueAtTime(bFreq, now);
+  const bf = audioCtx.createBiquadFilter();
+  bf.type = 'lowpass'; bf.frequency.value = 520;
+  const bg = audioCtx.createGain();
+  bg.gain.setValueAtTime(0.26, now);
+  bg.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+  bass.connect(bf); bf.connect(bg); bg.connect(bgmGain);
+  bass.start(now); bass.stop(now + 0.17);
+
+  const lFreq = LEAD_NOTES[step];
+  if (lFreq > 0) {
+    const lead = audioCtx.createOscillator();
+    lead.type = 'square';
+    lead.frequency.setValueAtTime(lFreq, now);
+    const lf = audioCtx.createBiquadFilter();
+    lf.type = 'lowpass'; lf.frequency.value = 1800;
+    const lg = audioCtx.createGain();
+    lg.gain.setValueAtTime(0.14, now);
+    lg.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    lead.connect(lf); lf.connect(lg); lg.connect(bgmGain);
+    lead.start(now); lead.stop(now + 0.16);
+  }
+
+  bgmStep++;
+}
+
+function startBGM() {
+  if (bgmTimer) return;
+  bgmTimer = setInterval(playBGMBeat, 108);
+}
+
+/* ============================================================================
    1. COMBAT CONFIG & ROCK-PAPER-SCISSORS MATRIX
 ============================================================================ */
 const CONFIG = {
   GRAVITY: 44,
   MOVE_SPEED: 14,
-  AIR_MOVE_MULT: 0.44, // Tighter air mobility so jumps feel committed
+  AIR_MOVE_MULT: 0.44,
   JUMP_VEL: 18,
   BLAST_RADIUS: 42,
   BLAST_Y_MIN: -18,
@@ -214,6 +518,7 @@ const CONFIG = {
   MAX_STOCKS: 3,
   DODGE_SPEED: 40,
   DODGE_COOLDOWN: 0.55,
+  SPECIAL_COOLDOWN: 5.0,
 };
 
 const MOVES = {
@@ -221,12 +526,17 @@ const MOVES = {
   Vertical:     { startup: 0.16, active: 0.11, recovery: 0.24, dmg: 16, baseKB: 17, range: 4.8, color: 0xf97316 },
   CrouchAttack: { startup: 0.09, active: 0.12, recovery: 0.19, dmg: 10, baseKB: 11, range: 5.1, color: 0x38bdf8 },
   JumpAttack:   { startup: 0.10, active: 0.14, recovery: 0.16, dmg: 14, baseKB: 14, range: 4.8, color: 0xc084fc },
+  Special:      { startup: 0.28, active: 0.18, recovery: 0.30, dmg: 26, baseKB: 25, range: 6.4, color: 0xef4444 },
   Parry:        { startup: 0.00, active: 0.26, recovery: 0.14, dmg: 0,  baseKB: 0,  range: 0,   color: 0x22d3ee },
   Throw:        { startup: 0.10, active: 0.12, recovery: 0.22, dmg: 13, baseKB: 19, range: 4.4, color: 0xf43f5e },
   Dodge:        { startup: 0.00, active: 0.30, recovery: 0.10, dmg: 0,  baseKB: 0,  range: 0,   color: 0xe2e8f0 },
 };
 
 function resolveRPS(attackAction, defenderState, defenderAction, defenderCrouching) {
+  if (attackAction === 'Special') {
+    if (defenderState === 'Dodge') return 'DODGED';
+    return 'HIT'; // Meteor Slam crushes through parries
+  }
   if (defenderState === 'Parry') {
     if (['Horizontal', 'Vertical', 'JumpAttack'].includes(attackAction)) return 'PARRY';
     if (attackAction === 'Throw') return 'GUARD_BREAK';
@@ -234,7 +544,6 @@ function resolveRPS(attackAction, defenderState, defenderAction, defenderCrouchi
   if (defenderState === 'Dodge') {
     if (['Vertical', 'Throw', 'Horizontal', 'JumpAttack'].includes(attackAction)) return 'DODGED';
   }
-  // Ducking (holding C or doing CrouchAttack) cleanly ducks under Horizontal gold slashes
   if (attackAction === 'Horizontal' && (defenderCrouching || defenderAction === 'CrouchAttack')) {
     return 'DUCKED';
   }
@@ -258,6 +567,34 @@ function createToonGradient() {
   return tex;
 }
 const toonGradient = createToonGradient();
+
+function createCraterTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  const cx = 128, cy = 128;
+
+  const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, 118);
+  grad.addColorStop(0.0, 'rgba(15, 23, 42, 0.92)');
+  grad.addColorStop(0.35, 'rgba(30, 41, 59, 0.72)');
+  grad.addColorStop(0.65, 'rgba(249, 115, 22, 0.25)');
+  grad.addColorStop(1.0, 'rgba(15, 23, 42, 0.0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 256);
+
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+  ctx.lineWidth = 4;
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * 14, cy + Math.sin(a) * 14);
+    ctx.lineTo(cx + Math.cos(a + 0.12) * 58, cy + Math.sin(a + 0.12) * 58);
+    ctx.lineTo(cx + Math.cos(a - 0.08) * 112, cy + Math.sin(a - 0.08) * 112);
+    ctx.stroke();
+  }
+  return new THREE.CanvasTexture(c);
+}
+const craterTex = createCraterTexture();
 
 function createStageTexture(baseHex, lineHex) {
   const c = document.createElement('canvas');
@@ -574,7 +911,9 @@ function createFighter(primaryColor, accentColor, isAI = false) {
     stateTimer: 0,
     telegraphShown: false,
     dodgeCooldown: 0,
+    specialCooldown: 0,
     ghostTimer: 0,
+    smokeTimer: 0,
     hitRegistered: false,
     hitFlash: 0,
     runCycle: 0,
@@ -600,14 +939,89 @@ resetFighterPosition(player, -6, 0);
 resetFighterPosition(enemy, 6, 0);
 
 /* ============================================================================
-   5. READABLE VFX: TRUE HORIZONTAL SLASH, VERTICAL SLAM & TELEGRAPHS
+   5. READABLE VFX + GROUND CRATERS + PLAYER DAMAGE SMOKE & FLOATING NUMBERS
 ============================================================================ */
 const vfxList = [];
 const sparks = [];
+const craters = [];
+
+function spawnCrater(pos, size = 3.6, colorTint = 0xffffff) {
+  // Snap crater to nearest platform top underneath
+  let y = pos.y;
+  let found = false;
+  for (const p of platforms) {
+    if (pos.x >= p.minX && pos.x <= p.maxX && pos.z >= p.minZ && pos.z <= p.maxZ) {
+      if (Math.abs(pos.y - p.topY) < 4.5) {
+        y = p.topY + 0.03;
+        found = true;
+        break;
+      }
+    }
+  }
+  if (!found) return;
+
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(size, size),
+    new THREE.MeshBasicMaterial({
+      map: craterTex,
+      color: colorTint,
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false,
+    })
+  );
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.rotation.z = Math.random() * Math.PI * 2;
+  mesh.position.set(pos.x, y, pos.z);
+  scene.add(mesh);
+  craters.push({ mesh, life: 8.0, maxLife: 8.0 });
+  if (craters.length > 18) {
+    const old = craters.shift();
+    scene.remove(old.mesh);
+  }
+}
+
+function spawnDamagePopup(worldPos, text, color = '#fde047') {
+  const projected = worldPos.clone().project(camera);
+  if (projected.z > 1) return;
+  const x = (projected.x * 0.5 + 0.5) * innerWidth;
+  const y = (-projected.y * 0.5 + 0.5) * innerHeight;
+  const el = document.createElement('div');
+  el.className = 'dmg-pop';
+  el.textContent = text;
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+  el.style.color = color;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 680);
+}
+
+function spawnDamageSmoke(f, intensity = 1) {
+  const puff = new THREE.Mesh(
+    new THREE.SphereGeometry(0.28 + Math.random() * 0.22, 8, 8),
+    new THREE.MeshBasicMaterial({
+      color: intensity > 1.5 ? 0xf97316 : 0x334155,
+      transparent: true,
+      opacity: 0.65,
+    })
+  );
+  puff.position.set(
+    f.pos.x + (Math.random() - 0.5) * 0.8,
+    f.pos.y + 1.1 + Math.random() * 0.9,
+    f.pos.z + (Math.random() - 0.5) * 0.8
+  );
+  scene.add(puff);
+  sparks.push({
+    mesh: puff,
+    vel: new THREE.Vector3((Math.random() - 0.5) * 2.5, 3.2 + Math.random() * 2.2, (Math.random() - 0.5) * 2.5),
+    life: 0.55,
+    maxLife: 0.55,
+    isSmoke: true
+  });
+}
 
 function spawnTelegraph(f, type) {
   if (type === 'Horizontal') {
-    // Chest-high wide gold warning ring so players instantly know to duck with C
     const ring = new THREE.Mesh(
       new THREE.RingGeometry(2.6, 3.2, 32),
       new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide, transparent: true, opacity: 0.7 })
@@ -617,7 +1031,6 @@ function spawnTelegraph(f, type) {
     scene.add(ring);
     vfxList.push({ mesh: ring, life: 0.14, maxLife: 0.14, grow: 0.45 });
   } else if (type === 'Vertical') {
-    // Tall orange vertical glint beam overhead so players know to Dodge/Parry
     const pillar = new THREE.Mesh(
       new THREE.CylinderGeometry(0.12, 0.55, 6.2, 10),
       new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.75 })
@@ -625,12 +1038,20 @@ function spawnTelegraph(f, type) {
     pillar.position.set(f.pos.x + Math.sin(f.facingYaw) * 1.4, f.pos.y + 3.2, f.pos.z + Math.cos(f.facingYaw) * 1.4);
     scene.add(pillar);
     vfxList.push({ mesh: pillar, life: 0.16, maxLife: 0.16, grow: 0.2 });
+  } else if (type === 'Special') {
+    const aura = new THREE.Mesh(
+      new THREE.TorusGeometry(2.8, 0.22, 10, 32),
+      new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.9 })
+    );
+    aura.rotation.x = Math.PI / 2;
+    aura.position.set(f.pos.x, f.pos.y + 0.4, f.pos.z);
+    scene.add(aura);
+    vfxList.push({ mesh: aura, life: 0.28, maxLife: 0.28, grow: 1.5 });
   }
 }
 
 function spawnSlashArc(f, type, color) {
   if (type === 'Horizontal') {
-    // Flat chest-height horizontal wide sweep blade — clearly passes OVER a ducking fighter
     const grp = new THREE.Group();
     const arc = new THREE.Mesh(
       new THREE.RingGeometry(1.8, 4.4, 32, 1, -Math.PI * 0.58, Math.PI * 1.16),
@@ -643,7 +1064,6 @@ function spawnSlashArc(f, type, color) {
     scene.add(grp);
     vfxList.push({ mesh: grp, life: 0.24, maxLife: 0.24, grow: 0.28, isGroup: true });
   } else if (type === 'Vertical' || type === 'JumpAttack') {
-    // Tall vertical overhead shock-arc slicing straight downward
     const grp = new THREE.Group();
     const arc = new THREE.Mesh(
       new THREE.RingGeometry(1.2, 3.8, 28, 1, -Math.PI * 0.2, Math.PI * 0.95),
@@ -655,6 +1075,19 @@ function spawnSlashArc(f, type, color) {
     grp.rotation.y = f.facingYaw;
     scene.add(grp);
     vfxList.push({ mesh: grp, life: 0.25, maxLife: 0.25, grow: 0.25, isGroup: true });
+  } else if (type === 'Special') {
+    const burst = new THREE.Mesh(
+      new THREE.SphereGeometry(2.6, 18, 14),
+      new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.65, wireframe: false })
+    );
+    burst.position.set(f.pos.x, f.pos.y + 1.0, f.pos.z);
+    scene.add(burst);
+    vfxList.push({ mesh: burst, life: 0.34, maxLife: 0.34, grow: 2.3 });
+    spawnShockwave(f.pos, 0xef4444);
+    spawnShockwave(f.pos, 0xfde047);
+    spawnCrater(f.pos, 7.2, 0xf97316);
+    spawnSparks(f.pos.clone().add(new THREE.Vector3(0, 0.8, 0)), 0xfde047, 26);
+    SFX.specialBoom();
   } else if (type === 'CrouchAttack') {
     const grp = new THREE.Group();
     const arc = new THREE.Mesh(
@@ -732,13 +1165,24 @@ function spawnBlastBeam(pos, color) {
 }
 
 /* ============================================================================
-   6. ONLINE MULTIPLAYER (PEERJS WEBRTC — 4-LETTER ROOM CODES)
+   6. ONLINE MULTIPLAYER (PEERJS + KEEPALIVE HEARTBEAT + STUN SERVERS)
 ============================================================================ */
-let mode = 'ai'; // 'ai' | 'host' | 'client'
+let mode = 'ai';
 let peer = null;
 let conn = null;
 let netConnected = false;
 let lastSyncTime = 0;
+let heartbeatInterval = null;
+let activeRoomCode = '';
+
+const PEER_CONFIG = {
+  config: {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' }
+    ]
+  }
+};
 
 function makeRoomCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -747,14 +1191,28 @@ function makeRoomCode() {
   return out;
 }
 
+function startHeartbeat() {
+  clearInterval(heartbeatInterval);
+  heartbeatInterval = setInterval(() => {
+    if (conn && conn.open) conn.send({ type: 'ping' });
+  }, 2000);
+}
+
 function setupConnection(c) {
   conn = c;
   conn.on('open', () => {
     netConnected = true;
+    startHeartbeat();
     document.getElementById('net-status').textContent = 'CONNECTED! Starting match...';
-    setTimeout(() => startMatch(), 450);
+    if (!gameActive) setTimeout(() => startMatch(), 450);
   });
   conn.on('data', (msg) => {
+    if (msg.type === 'ping') {
+      if (conn && conn.open) conn.send({ type: 'pong' });
+      return;
+    }
+    if (msg.type === 'pong') return;
+
     if (msg.type === 'state') {
       enemy.pos.set(msg.x, msg.y, msg.z);
       enemy.vel.set(msg.vx, msg.vy, msg.vz);
@@ -768,6 +1226,7 @@ function setupConnection(c) {
         enemy.stateTimer = 0;
         enemy.telegraphShown = false;
         enemy.hitRegistered = false;
+        if (msg.action === 'Dodge') SFX.dodge();
       } else if (!msg.action) {
         enemy.action = null;
       }
@@ -777,6 +1236,7 @@ function setupConnection(c) {
       player.state = 'Stagger';
       player.stateTimer = 0.9;
       shakeAmount = 0.55;
+      SFX.parry();
       spawnSparks(enemy.pos.clone().add(new THREE.Vector3(0, 1.6, 0)), 0x22d3ee, 20);
       showCallout('PARRIED!', '#f43f5e');
     } else if (msg.type === 'callout') {
@@ -787,11 +1247,20 @@ function setupConnection(c) {
   });
   conn.on('close', () => {
     netConnected = false;
-    showCallout('OPPONENT LEFT', '#f43f5e');
+    clearInterval(heartbeatInterval);
+    showCallout('DISCONNECTED', '#f43f5e');
+    if (mode === 'client' && peer && !peer.destroyed && activeRoomCode) {
+      setTimeout(() => {
+        if (!netConnected && peer && !peer.destroyed) {
+          setupConnection(peer.connect('SMASH3D_' + activeRoomCode, { reliable: false }));
+        }
+      }, 1500);
+    }
   });
 }
 
 document.getElementById('btn-ai').addEventListener('click', () => {
+  initAudio();
   mode = 'ai';
   document.getElementById('enemy-label').textContent = 'AI Challenger';
   document.getElementById('room-badge').style.display = 'none';
@@ -799,33 +1268,39 @@ document.getElementById('btn-ai').addEventListener('click', () => {
 });
 
 document.getElementById('btn-host').addEventListener('click', () => {
+  initAudio();
   if (typeof Peer === 'undefined') {
     document.getElementById('net-status').textContent = 'PeerJS failed to load — check internet.';
     return;
   }
   mode = 'host';
-  const code = makeRoomCode();
-  document.getElementById('net-status').textContent = `Room ${code} created! Waiting for opponent...`;
-  document.getElementById('room-code-text').textContent = code;
+  activeRoomCode = makeRoomCode();
+  document.getElementById('net-status').textContent = `Room ${activeRoomCode} created! Waiting for opponent...`;
+  document.getElementById('room-code-text').textContent = activeRoomCode;
   document.getElementById('room-badge').style.display = 'block';
   document.getElementById('enemy-label').textContent = 'Online P2';
 
-  peer = new Peer('SMASH3D_' + code);
+  peer = new Peer('SMASH3D_' + activeRoomCode, PEER_CONFIG);
   peer.on('open', () => {
-    document.getElementById('net-status').textContent = `Share code ${code} — waiting for P2...`;
+    document.getElementById('net-status').textContent = `Share code ${activeRoomCode} — waiting for P2...`;
   });
   peer.on('connection', (c) => setupConnection(c));
+  peer.on('disconnected', () => {
+    if (peer && !peer.destroyed) peer.reconnect();
+  });
   peer.on('error', (err) => {
     document.getElementById('net-status').textContent = 'Error: ' + err.type;
   });
 });
 
 document.getElementById('btn-join-open').addEventListener('click', () => {
+  initAudio();
   document.getElementById('join-box').style.display = 'flex';
   document.getElementById('room-input').focus();
 });
 
 document.getElementById('btn-join-go').addEventListener('click', () => {
+  initAudio();
   const code = document.getElementById('room-input').value.trim().toUpperCase();
   if (code.length < 4) return;
   if (typeof Peer === 'undefined') {
@@ -833,15 +1308,18 @@ document.getElementById('btn-join-go').addEventListener('click', () => {
     return;
   }
   mode = 'client';
+  activeRoomCode = code;
   document.getElementById('room-code-text').textContent = code;
   document.getElementById('room-badge').style.display = 'block';
   document.getElementById('enemy-label').textContent = 'Online Host';
   document.getElementById('net-status').textContent = `Connecting to ${code}...`;
 
-  peer = new Peer();
+  peer = new Peer(PEER_CONFIG);
   peer.on('open', () => {
-    const c = peer.connect('SMASH3D_' + code);
-    setupConnection(c);
+    setupConnection(peer.connect('SMASH3D_' + code, { reliable: false }));
+  });
+  peer.on('disconnected', () => {
+    if (peer && !peer.destroyed) peer.reconnect();
   });
   peer.on('error', (err) => {
     document.getElementById('net-status').textContent = 'Could not join: ' + err.type;
@@ -849,9 +1327,11 @@ document.getElementById('btn-join-go').addEventListener('click', () => {
 });
 
 /* ============================================================================
-   7. INPUT, CAMERA & START HANDLER
+   7. INPUT, CAMERA (AUTO RE-LOCK + DRAG FALLBACK) & STUCK-KEY FIX
 ============================================================================ */
-const keys = {};
+let keys = {};
+function clearKeys() { keys = {}; }
+
 let camYaw = -Math.PI / 2;
 let camPitch = 0.24;
 let lockedOn = false;
@@ -859,34 +1339,63 @@ let gameActive = false;
 let shakeAmount = 0;
 let hitstopTimer = 0;
 let matchOver = false;
+let isMouseDown = false;
+let lastMouseX = 0, lastMouseY = 0;
 
 const overlay = document.getElementById('overlay');
 const reticle = document.getElementById('reticle');
 
+window.addEventListener('blur', clearKeys);
+document.addEventListener('visibilitychange', () => { if (document.hidden) clearKeys(); });
+document.addEventListener('pointerlockchange', () => {
+  clearKeys();
+  if (document.pointerLockElement === renderer.domElement && gameActive) {
+    overlay.style.display = 'none';
+  }
+});
+
 function startMatch() {
+  initAudio();
+  startBGM();
+  clearKeys();
   gameActive = true;
   matchOver = false;
   player.stocks = CONFIG.MAX_STOCKS;
   enemy.stocks = CONFIG.MAX_STOCKS;
+  player.specialCooldown = 0;
   resetFighterPosition(player, mode === 'client' ? 6 : -6, 0);
   resetFighterPosition(enemy, mode === 'client' ? -6 : 6, 0);
   overlay.style.display = 'none';
   try { renderer.domElement.requestPointerLock?.(); } catch (e) {}
 }
 
-document.addEventListener('pointerlockchange', () => {
-  if (document.pointerLockElement === renderer.domElement && gameActive) {
-    overlay.style.display = 'none';
-  }
-});
-
 window.addEventListener('mousemove', (e) => {
   if (!gameActive || lockedOn) return;
-  camYaw -= e.movementX * 0.0032;
-  camPitch = Math.max(-0.15, Math.min(1.05, camPitch + e.movementY * 0.0026));
+  if (document.pointerLockElement === renderer.domElement) {
+    camYaw -= e.movementX * 0.0032;
+    camPitch = Math.max(-0.15, Math.min(1.05, camPitch + e.movementY * 0.0026));
+  } else if (isMouseDown) {
+    // Fallback drag-to-turn if pointer lock ever drops
+    const dx = e.clientX - lastMouseX;
+    const dy = e.clientY - lastMouseY;
+    camYaw -= dx * 0.0055;
+    camPitch = Math.max(-0.15, Math.min(1.05, camPitch + dy * 0.0042));
+  }
+  lastMouseX = e.clientX;
+  lastMouseY = e.clientY;
 });
 
+window.addEventListener('mouseup', () => { isMouseDown = false; });
+
 window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyM') {
+    initAudio();
+    toggleAudio();
+    return;
+  }
+  if (e.ctrlKey && ['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) {
+    e.preventDefault();
+  }
   keys[e.code] = true;
   if (!gameActive || matchOver) return;
 
@@ -897,9 +1406,11 @@ window.addEventListener('keydown', (e) => {
     showCallout(lockedOn ? 'LOCK ON' : 'FREE CAM', '#38bdf8');
   }
   if (e.code === 'Space' && player.jumpsLeft > 0 && !['Hitstun','Stagger'].includes(player.state)) {
+    const isDouble = player.jumpsLeft === 1;
     player.vel.y = CONFIG.JUMP_VEL;
     player.grounded = false;
     player.jumpsLeft--;
+    SFX.jump(isDouble);
     spawnShockwave(player.pos, 0xffffff);
   }
   if (e.code === 'ControlLeft' || e.code === 'ControlRight') {
@@ -907,13 +1418,28 @@ window.addEventListener('keydown', (e) => {
     triggerDodge(player);
   }
   if (e.code === 'KeyF') tryAction(player, 'Parry');
-  if (e.code === 'KeyR') tryAction(player, 'Throw');
+  if (e.code === 'KeyT') tryAction(player, 'Throw');
+  if (e.code === 'KeyR') triggerSpecial(player);
 });
 
-window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+window.addEventListener('keyup', (e) => {
+  keys[e.code] = false;
+  if (e.code === 'ControlLeft' || e.code === 'ControlRight') {
+    keys['ControlLeft'] = false;
+    keys['ControlRight'] = false;
+  }
+});
 window.addEventListener('contextmenu', (e) => e.preventDefault());
 window.addEventListener('mousedown', (e) => {
   if (!gameActive || matchOver) return;
+  initAudio();
+  isMouseDown = true;
+  lastMouseX = e.clientX;
+  lastMouseY = e.clientY;
+  // Auto re-lock pointer if it was dropped so camera never stays stuck
+  if (!lockedOn && document.pointerLockElement !== renderer.domElement) {
+    try { renderer.domElement.requestPointerLock?.(); } catch (err) {}
+  }
   if (e.button === 0) {
     if (!player.grounded) tryAction(player, 'JumpAttack');
     else if (keys['KeyC']) tryAction(player, 'CrouchAttack');
@@ -933,7 +1459,7 @@ function showCallout(text, color = '#fff') {
 }
 
 /* ============================================================================
-   8. COMBAT ACTIONS, HITBOX RESOLUTION & SMASH KNOCKBACK
+   8. COMBAT ACTIONS, SPECIAL MOVE & SMASH KNOCKBACK
 ============================================================================ */
 function tryAction(f, actionName) {
   if (f.state !== 'Idle') return false;
@@ -945,8 +1471,23 @@ function tryAction(f, actionName) {
   f.stateTimer = 0;
   f.state = (m.startup > 0) ? 'Startup' : 'Active';
   if (actionName === 'Parry') f.state = 'Parry';
-  if (actionName === 'Dodge') f.state = 'Dodge';
+  if (actionName === 'Dodge') {
+    f.state = 'Dodge';
+    SFX.dodge();
+  }
   return true;
+}
+
+function triggerSpecial(f) {
+  if (f.state !== 'Idle' || f.specialCooldown > 0) return;
+  f.specialCooldown = CONFIG.SPECIAL_COOLDOWN;
+  tryAction(f, 'Special');
+  // Small explosive hop forward
+  f.vel.y = 11;
+  f.vel.x += Math.sin(f.facingYaw) * 14;
+  f.vel.z += Math.cos(f.facingYaw) * 14;
+  f.grounded = false;
+  showCallout('METEOR SLAM!', '#ef4444');
 }
 
 function triggerDodge(f, forcedRightSign = null) {
@@ -990,23 +1531,41 @@ function applySmashHit(attacker, defender, move, isGuardBreak = false) {
   defender.grounded = false;
   defender.state = isGuardBreak ? 'Stagger' : 'Hitstun';
   defender.stateTimer = isGuardBreak ? 0.95 : Math.min(0.65, 0.22 + defender.damage * 0.0025);
-  defender.hitFlash = 0.14;
+  defender.hitFlash = 0.16;
 
-  hitstopTimer = CONFIG.HITSTOP;
-  shakeAmount = Math.min(1.3, 0.28 + defender.damage * 0.006);
+  SFX.hit(defender.damage, isGuardBreak || move.dmg >= 15);
+  hitstopTimer = move.dmg >= 20 ? 0.095 : CONFIG.HITSTOP;
+  shakeAmount = Math.min(1.5, 0.28 + defender.damage * 0.006);
   const hitPos = defender.pos.clone().add(new THREE.Vector3(0, 1.6, 0));
-  spawnSparks(hitPos, isGuardBreak ? 0xf43f5e : move.color, 16);
+  spawnSparks(hitPos, isGuardBreak ? 0xf43f5e : move.color, move.dmg >= 20 ? 24 : 16);
   spawnShockwave(defender.pos, move.color);
+  spawnDamagePopup(hitPos.clone().add(new THREE.Vector3(0, 0.9, 0)), `+${move.dmg}`, isGuardBreak ? '#f43f5e' : '#fde047');
 
+  // Ground scorch mark on heavy impacts
+  if (move.dmg >= 14 || isGuardBreak) {
+    spawnCrater(defender.pos, move.dmg >= 20 ? 5.8 : 3.2, 0xffffff);
+  }
   if (isGuardBreak) showCallout('GUARD BREAK!', '#f43f5e');
 }
 
 function updateCombatState(f, opponent, dt, isRemote = false) {
   if (f.dodgeCooldown > 0) f.dodgeCooldown -= dt;
+  if (f.specialCooldown > 0) f.specialCooldown = Math.max(0, f.specialCooldown - dt);
+
   if (f.hitFlash > 0) {
     f.hitFlash -= dt;
     f.matMain.color.setHex(f.hitFlash > 0 ? 0xffffff : f.originalColor);
   }
+
+  // Persistent player damage smoke when hurt (>= 60% damage)
+  if (f.damage >= 60) {
+    f.smokeTimer -= dt;
+    if (f.smokeTimer <= 0) {
+      spawnDamageSmoke(f, f.damage >= 100 ? 2 : 1);
+      f.smokeTimer = f.damage >= 100 ? 0.14 : 0.28;
+    }
+  }
+
   f.parryShield.material.opacity = (f.state === 'Parry') ? 0.9 : 0;
 
   if (f.state === 'Dodge') {
@@ -1039,8 +1598,12 @@ function updateCombatState(f, opponent, dt, isRemote = false) {
 
     if (!f.hitRegistered && m.range > 0) {
       if (f.stateTimer - dt < m.startup) {
+        SFX.swing(f.action);
         spawnSlashArc(f, f.action, m.color);
-        if (f.action === 'Vertical' || f.action === 'CrouchAttack') spawnShockwave(f.pos, m.color);
+        if (f.action === 'Vertical' || f.action === 'CrouchAttack') {
+          spawnShockwave(f.pos, m.color);
+          spawnCrater(f.pos.clone().add(new THREE.Vector3(Math.sin(f.facingYaw) * 1.6, 0, Math.cos(f.facingYaw) * 1.6)), 3.0, 0xffffff);
+        }
       }
       if (!isRemote) {
         const dist = f.pos.distanceTo(opponent.pos);
@@ -1051,21 +1614,23 @@ function updateCombatState(f, opponent, dt, isRemote = false) {
             f.state = 'Stagger';
             f.stateTimer = 0.9;
             shakeAmount = 0.55;
+            SFX.parry();
             spawnSparks(opponent.pos.clone().add(new THREE.Vector3(0, 1.6, 0)), 0x22d3ee, 20);
             showCallout('PARRY!', '#22d3ee');
-            if (netConnected && conn) conn.send({ type: 'parry' });
+            if (netConnected && conn && conn.open) conn.send({ type: 'parry' });
           } else if (outcome === 'DODGED') {
             showCallout('DODGED!', '#fde047');
-            if (netConnected && conn) conn.send({ type: 'callout', text: 'DODGED!', color: '#fde047' });
+            if (netConnected && conn && conn.open) conn.send({ type: 'callout', text: 'DODGED!', color: '#fde047' });
           } else if (outcome === 'DUCKED') {
+            SFX.duck();
             showCallout('DUCKED!', '#38bdf8');
-            if (netConnected && conn) conn.send({ type: 'callout', text: 'DUCKED!', color: '#38bdf8' });
+            if (netConnected && conn && conn.open) conn.send({ type: 'callout', text: 'DUCKED!', color: '#38bdf8' });
           } else if (outcome === 'GUARD_BREAK') {
             applySmashHit(f, opponent, m, true);
-            if (netConnected && conn) conn.send({ type: 'hit', action: f.action, gb: true });
+            if (netConnected && conn && conn.open) conn.send({ type: 'hit', action: f.action, gb: true });
           } else {
             applySmashHit(f, opponent, m, false);
-            if (netConnected && conn) conn.send({ type: 'hit', action: f.action, gb: false });
+            if (netConnected && conn && conn.open) conn.send({ type: 'hit', action: f.action, gb: false });
           }
         }
       }
@@ -1079,14 +1644,13 @@ function updateCombatState(f, opponent, dt, isRemote = false) {
 }
 
 /* ============================================================================
-   9. KEYFRAME POSE ANIMATOR (CLEAR LOW DUCK)
+   9. KEYFRAME POSE ANIMATOR
 ============================================================================ */
 function animateFighter(f, dt) {
   const m = f.action ? MOVES[f.action] : null;
   let t = 0;
   if (m && f.stateTimer >= 0) t = Math.min(1, f.stateTimer / (m.startup + m.active + m.recovery));
 
-  // Very distinct low crouch so horizontal gold slashes pass visibly overhead
   let bodyY = f.crouching ? 0.42 : 1.12;
   let torsoRotX = f.crouching ? 0.55 : 0.08;
   let torsoRotY = -0.25, torsoRotZ = 0;
@@ -1108,6 +1672,16 @@ function animateFighter(f, dt) {
   if (f.state === 'Stagger' || f.state === 'Hitstun') {
     torsoRotX = -0.45; torsoRotY = Math.sin(performance.now() * 0.035) * 0.25;
     rArmX = -1.6; rArmZ = -1.1; lArmX = -1.6; lArmZ = 1.1;
+  } else if (f.action === 'Special') {
+    if (t < 0.36) {
+      torsoRotX = -0.45 + t * 2.5;
+      rArmX = -3.0; lArmX = -2.6; hamX = -0.5;
+      torsoRotY = t * Math.PI * 3.5;
+    } else if (t < 0.65) {
+      torsoRotX = 0.65; rArmX = -0.15; lArmX = -0.1; hamX = 1.0;
+    } else {
+      torsoRotX = 0.28; rArmX = -0.5;
+    }
   } else if (f.action === 'Horizontal') {
     if (t < 0.3) {
       torsoRotY = -1.25; rArmX = -1.15; rArmZ = -1.45; hamX = -0.2;
@@ -1180,6 +1754,7 @@ function stepPhysics(f, dt) {
     f.pos.y > CONFIG.BLAST_Y_MAX
   ) {
     f.stocks--;
+    SFX.ko();
     spawnBlastBeam(f.pos.clone(), f.isAI ? 0xf43f5e : 0x38bdf8);
     shakeAmount = 1.25;
     showCallout(f.isAI ? 'KO!' : 'BLASTED!', f.isAI ? '#fde047' : '#f43f5e');
@@ -1208,13 +1783,14 @@ function updateAI(dt) {
   }
 
   enemy.aiCooldown -= dt;
-  if (enemy.aiCooldown <= 0 && flatDist < 5.6) {
+  if (enemy.aiCooldown <= 0 && flatDist < 5.8) {
     const roll = Math.random();
-    if (roll < 0.28) tryAction(enemy, 'Horizontal');
-    else if (roll < 0.50) tryAction(enemy, 'Vertical');
-    else if (roll < 0.68) tryAction(enemy, 'CrouchAttack');
-    else if (roll < 0.82) tryAction(enemy, 'Parry');
-    else if (roll < 0.92) tryAction(enemy, 'Throw');
+    if (roll < 0.25) tryAction(enemy, 'Horizontal');
+    else if (roll < 0.45) tryAction(enemy, 'Vertical');
+    else if (roll < 0.62) tryAction(enemy, 'CrouchAttack');
+    else if (roll < 0.76) tryAction(enemy, 'Parry');
+    else if (roll < 0.86) tryAction(enemy, 'Throw');
+    else if (roll < 0.93 && enemy.specialCooldown <= 0) triggerSpecial(enemy);
     else triggerDodge(enemy, Math.random() < 0.5 ? 1 : -1);
     enemy.aiCooldown = 1.15 + Math.random() * 0.9;
   }
@@ -1236,6 +1812,11 @@ function updateHUD() {
   document.getElementById('player-state').textContent = player.crouching && player.state === 'Idle' ? 'DUCK' : (player.action || player.state).toUpperCase();
   document.getElementById('enemy-state').textContent  = enemy.crouching && enemy.state === 'Idle' ? 'DUCK' : (enemy.action || enemy.state).toUpperCase();
 
+  const cd = player.specialCooldown;
+  const pct = 100 * (1 - cd / CONFIG.SPECIAL_COOLDOWN);
+  document.getElementById('special-bar-fill').style.width = `${Math.max(0, Math.min(100, pct))}%`;
+  document.getElementById('special-label').textContent = cd > 0 ? `R: ${cd.toFixed(1)}s` : 'R: METEOR READY';
+
   document.getElementById('player-stocks').innerHTML =
     Array.from({ length: CONFIG.MAX_STOCKS }, (_, i) => `<div class="stock-dot ${i >= player.stocks ? 'lost' : ''}"></div>`).join('');
   document.getElementById('enemy-stocks').innerHTML =
@@ -1243,13 +1824,15 @@ function updateHUD() {
 }
 
 function doRematch(sendNet = true) {
+  clearKeys();
   matchOver = false;
   gameActive = true;
   player.stocks = CONFIG.MAX_STOCKS; enemy.stocks = CONFIG.MAX_STOCKS;
+  player.specialCooldown = 0; enemy.specialCooldown = 0;
   resetFighterPosition(player, mode === 'client' ? 6 : -6, 0);
   resetFighterPosition(enemy, mode === 'client' ? -6 : 6, 0);
   document.getElementById('gameover').style.display = 'none';
-  if (sendNet && netConnected && conn) conn.send({ type: 'rematch' });
+  if (sendNet && netConnected && conn && conn.open) conn.send({ type: 'rematch' });
   try { renderer.domElement.requestPointerLock?.(); } catch (e) {}
 }
 document.getElementById('restart-btn').addEventListener('click', () => doRematch(true));
@@ -1300,8 +1883,7 @@ function loop() {
   animateFighter(player, rawDt);
   animateFighter(enemy, rawDt);
 
-  // Stream local state to online opponent (~30Hz)
-  if (netConnected && conn && gameActive) {
+  if (netConnected && conn && conn.open && gameActive) {
     const now = performance.now();
     if (now - lastSyncTime > 33) {
       lastSyncTime = now;
@@ -1338,9 +1920,21 @@ function loop() {
       scene.remove(sp.mesh);
       sparks.splice(i, 1);
     } else {
-      sp.vel.y -= 28 * rawDt;
+      if (!sp.isSmoke) sp.vel.y -= 28 * rawDt;
       sp.mesh.position.addScaledVector(sp.vel, rawDt);
+      if (sp.isSmoke) sp.mesh.scale.multiplyScalar(1.03);
       sp.mesh.material.opacity = sp.life / sp.maxLife;
+    }
+  }
+
+  for (let i = craters.length - 1; i >= 0; i--) {
+    const c = craters[i];
+    c.life -= rawDt;
+    if (c.life <= 0) {
+      scene.remove(c.mesh);
+      craters.splice(i, 1);
+    } else if (c.life < 2.0) {
+      c.mesh.material.opacity = (c.life / 2.0) * 0.92;
     }
   }
 
