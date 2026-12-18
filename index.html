@@ -14,7 +14,7 @@
     position: fixed; top: 18px; pointer-events: auto; cursor: pointer;
     background: rgba(15, 23, 42, 0.88); border: 2px solid #fde047;
     border-radius: 8px; padding: 7px 14px; font-size: 12px; font-weight: 800;
-    letter-spacing: 0.8px; color: #fde047; z-index: 25;
+    letter-spacing: 0.8px; color: #fde047; z-index: 35;
   }
   #audio-btn { left: 18px; }
   #fs-btn { left: 176px; border-color: #38bdf8; color: #38bdf8; }
@@ -49,17 +49,22 @@
     position: fixed; top: 18px; right: 18px; display: none;
     background: rgba(15, 23, 42, 0.88); border: 2px solid #38bdf8;
     border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 800;
-    letter-spacing: 1px; color: #e2e8f0; z-index: 25;
+    letter-spacing: 1px; color: #e2e8f0; z-index: 35;
   }
   #room-badge span { color: #fde047; font-size: 15px; margin-left: 6px; }
 
-  #enemy-card {
-    position: fixed; top: 18px; left: 50%; transform: translateX(-50%) skewX(-8deg);
-    background: rgba(15, 23, 42, 0.88); border: 3px solid #f43f5e;
-    border-radius: 8px; padding: 8px 24px; display: flex; align-items: center; gap: 18px;
-    box-shadow: 4px 4px 0 rgba(15, 23, 42, 0.65);
+  #enemy-strip {
+    position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: 96vw;
   }
-  #enemy-card > * { transform: skewX(8deg); }
+  .enemy-card {
+    transform: skewX(-8deg);
+    background: rgba(15, 23, 42, 0.88); border: 2.5px solid #f43f5e;
+    border-radius: 8px; padding: 6px 16px; display: flex; align-items: center; gap: 12px;
+    box-shadow: 3px 3px 0 rgba(15, 23, 42, 0.65);
+  }
+  .enemy-card > * { transform: skewX(8deg); }
+  .enemy-card.ko { opacity: 0.45; border-color: #64748b; }
 
   #player-card {
     position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) skewX(-8deg);
@@ -71,12 +76,13 @@
 
   .label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #cbd5e1; }
   .pct {
-    font-size: 34px; font-weight: 900; line-height: 1; min-width: 82px; text-align: right;
+    font-size: 28px; font-weight: 900; line-height: 1; min-width: 68px; text-align: right;
     text-shadow: 2px 2px 0 #0f172a;
   }
+  #player-pct { font-size: 34px; min-width: 82px; }
   .state-pill {
-    font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 4px;
-    background: rgba(255,255,255,0.14); color: #f8fafc; min-width: 96px; text-align: center;
+    font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 4px;
+    background: rgba(255,255,255,0.14); color: #f8fafc; min-width: 84px; text-align: center;
     border: 1px solid rgba(255,255,255,0.2);
   }
 
@@ -89,9 +95,9 @@
   #special-bar-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #f97316, #fde047); transition: width 0.08s linear; }
   #guard-bar-fill   { width: 100%; height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); transition: width 0.08s linear; }
 
-  .stocks { display: flex; gap: 6px; margin-top: 4px; }
+  .stocks { display: flex; gap: 5px; margin-top: 4px; }
   .stock-dot {
-    width: 12px; height: 12px; border-radius: 50%;
+    width: 11px; height: 11px; border-radius: 50%;
     background: #38bdf8; border: 2px solid #0f172a; box-shadow: 0 0 8px #38bdf8;
   }
   .stock-dot.enemy { background: #f43f5e; box-shadow: 0 0 8px #f43f5e; }
@@ -117,57 +123,104 @@
 
   #overlay {
     position: fixed; inset: 0;
-    background: linear-gradient(180deg, rgba(15, 23, 42, 0.84), rgba(15, 23, 42, 0.96));
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.97));
     display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-    pointer-events: auto; backdrop-filter: blur(5px); z-index: 20;
-    padding: 58px 16px 24px; overflow-y: auto;
+    pointer-events: auto; backdrop-filter: blur(6px); z-index: 20;
+    padding: 64px 16px 28px; overflow-y: auto;
   }
+  #top-player-bar {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 6px; z-index: 30;
+    background: rgba(15, 23, 42, 0.92); border: 2px solid rgba(148, 163, 184, 0.45);
+    border-radius: 10px; padding: 5px 10px;
+  }
+  #top-player-bar .top-lbl {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.9px; color: #94a3b8; margin-right: 4px;
+  }
+  .pcount-pill {
+    border: 2px solid rgba(255,255,255,0.2); background: rgba(30,41,59,0.9);
+    color: #e2e8f0; font-weight: 900; font-size: 12px; padding: 4px 10px;
+    border-radius: 6px; cursor: pointer; transition: all 0.1s ease;
+  }
+  .pcount-pill:hover { border-color: #38bdf8; }
+  .pcount-pill.active {
+    background: #38bdf8; color: #0f172a; border-color: #fde047;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+  }
+
   #overlay-inner {
-    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
     margin: auto 0; width: 100%; max-width: 960px;
   }
   #overlay h1 {
-    font-size: 42px; font-weight: 900; font-style: italic; letter-spacing: 2px; color: #fde047;
+    font-size: 46px; font-weight: 900; font-style: italic; letter-spacing: 2px; color: #fde047;
     text-shadow: 4px 4px 0 #0f172a, 0 0 24px rgba(56, 189, 248, 0.7);
   }
-  #overlay p { color: #f8fafc; font-size: 13px; font-weight: 600; text-shadow: 1px 1px 0 #0f172a; }
-  .section-title {
-    font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
-    color: #94a3b8; margin-top: 2px;
-  }
+  #overlay p { color: #cbd5e1; font-size: 13px; font-weight: 600; text-shadow: 1px 1px 0 #0f172a; }
 
-  #stage-grid, #char-grid, #weapon-grid {
-    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 920px;
+  .menu-panel { display: none; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
+  .menu-panel.active { display: flex; }
+
+  .hub-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 12px; width: 100%; max-width: 860px;
   }
-  .s-card, .c-card, .w-card {
-    padding: 8px 10px; border-radius: 10px; cursor: pointer;
-    background: rgba(15, 23, 42, 0.85); border: 2px solid rgba(255,255,255,0.2);
+  .hub-tile {
+    background: rgba(15, 23, 42, 0.9); border: 2px solid rgba(255,255,255,0.22);
+    border-radius: 12px; padding: 16px; cursor: pointer; text-align: left;
+    transition: transform 0.1s ease, border-color 0.1s ease;
+  }
+  .hub-tile:hover { transform: translateY(-2px); border-color: #38bdf8; }
+  .hub-tile .kicker { font-size: 10px; font-weight: 800; letter-spacing: 1px; color: #94a3b8; text-transform: uppercase; }
+  .hub-tile .val { font-size: 18px; font-weight: 900; color: #fde047; margin-top: 4px; }
+  .hub-tile .sub { font-size: 11px; color: #cbd5e1; margin-top: 3px; }
+
+  .sub-header {
+    display: flex; align-items: center; justify-content: center; gap: 16px; width: 100%;
+  }
+  .sub-title { font-size: 22px; font-weight: 900; font-style: italic; color: #fde047; letter-spacing: 1px; }
+  .btn-back {
+    padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    border: 2px solid #94a3b8; background: rgba(30,41,59,0.95);
+    color: #f8fafc; font-weight: 800; font-size: 12px; letter-spacing: 0.6px;
+  }
+  .btn-back:hover { border-color: #fde047; color: #fde047; }
+
+  #stage-grid, #char-grid, #weapon-grid, #pcount-grid {
+    display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: 920px;
+  }
+  .s-card, .c-card, .w-card, .pc-card {
+    padding: 12px 14px; border-radius: 10px; cursor: pointer;
+    background: rgba(15, 23, 42, 0.88); border: 2px solid rgba(255,255,255,0.2);
     text-align: center; transition: transform 0.1s ease, border-color 0.1s ease;
   }
-  .s-card { width: 140px; }
-  .c-card { width: 120px; }
-  .w-card { width: 152px; }
-  .s-card:hover, .c-card:hover, .w-card:hover { transform: translateY(-2px); border-color: #94a3b8; }
+  .s-card { width: 168px; }
+  .c-card { width: 138px; }
+  .w-card { width: 174px; }
+  .pc-card { width: 175px; }
+  .s-card:hover, .c-card:hover, .w-card:hover, .pc-card:hover { transform: translateY(-2px); border-color: #94a3b8; }
   .s-card.selected { border-color: #4ade80; background: rgba(20, 45, 38, 0.96); box-shadow: 0 0 14px rgba(74, 222, 128, 0.45); }
   .c-card.selected { border-color: #38bdf8; background: rgba(18, 38, 60, 0.96); box-shadow: 0 0 14px rgba(56, 189, 248, 0.45); }
-  .w-card.selected { border-color: #fde047; background: rgba(30, 41, 59, 0.98); box-shadow: 0 0 16px rgba(253, 224, 71, 0.45); }
-  .s-name { font-size: 12.5px; font-weight: 900; color: #4ade80; }
-  .c-name { font-size: 12.5px; font-weight: 900; color: #38bdf8; }
-  .w-name { font-size: 13.5px; font-weight: 900; letter-spacing: 0.6px; color: #fde047; }
-  .s-desc, .c-desc, .w-stats { font-size: 10px; color: #cbd5e1; margin-top: 3px; line-height: 1.3; }
-  .w-spec { font-size: 10px; font-weight: 800; color: #38bdf8; margin-top: 4px; letter-spacing: 0.4px; }
+  .w-card.selected, .pc-card.selected { border-color: #fde047; background: rgba(30, 41, 59, 0.98); box-shadow: 0 0 16px rgba(253, 224, 71, 0.45); }
+  .s-name { font-size: 13.5px; font-weight: 900; color: #4ade80; }
+  .c-name { font-size: 13.5px; font-weight: 900; color: #38bdf8; }
+  .w-name, .pc-name { font-size: 14.5px; font-weight: 900; letter-spacing: 0.6px; color: #fde047; }
+  .s-desc, .c-desc, .w-stats, .pc-desc { font-size: 10.5px; color: #cbd5e1; margin-top: 4px; line-height: 1.35; }
+  .w-spec { font-size: 10px; font-weight: 800; color: #38bdf8; margin-top: 5px; letter-spacing: 0.4px; }
 
   .menu-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
   .btn {
-    padding: 12px 24px; border-radius: 8px; cursor: pointer;
+    padding: 12px 22px; border-radius: 8px; cursor: pointer;
     border: 3px solid #0f172a; box-shadow: 4px 4px 0 #0f172a;
-    font-weight: 900; font-size: 14px; letter-spacing: 0.8px; font-style: italic;
+    font-weight: 900; font-size: 13.5px; letter-spacing: 0.8px; font-style: italic;
     color: #0f172a; transition: transform 0.08s ease;
   }
   .btn:hover { transform: translateY(-2px); }
   .btn-ai { background: linear-gradient(135deg, #facc15, #f97316); }
+  .btn-mm { background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff; }
   .btn-host { background: linear-gradient(135deg, #38bdf8, #0ea5e9); }
   .btn-join { background: linear-gradient(135deg, #4ade80, #16a34a); }
+  .btn-cancel { background: #475569; color: #fff; }
 
   #join-box { display: none; gap: 8px; align-items: center; margin-top: 4px; }
   #room-input {
@@ -175,7 +228,16 @@
     font-size: 18px; font-weight: 900; letter-spacing: 3px; text-align: center;
     text-transform: uppercase; color: #0f172a; background: #f8fafc; outline: none;
   }
-  #net-status { font-size: 13px; font-weight: 700; color: #fde047; min-height: 18px; }
+  #net-status { font-size: 13px; font-weight: 700; color: #fde047; min-height: 20px; text-align: center; }
+
+  #pause-menu {
+    position: fixed; inset: 0; display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px;
+    background: rgba(15, 23, 42, 0.82); pointer-events: auto; backdrop-filter: blur(6px);
+    z-index: 32;
+  }
+  #pause-menu h2 { font-size: 44px; font-weight: 900; font-style: italic; color: #fde047; text-shadow: 4px 4px 0 #0f172a; }
+  .pause-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 
   #gameover {
     position: fixed; inset: 0; display: none; flex-direction: column;
@@ -185,8 +247,8 @@
   }
   #gameover h2 { font-size: 52px; font-weight: 900; font-style: italic; text-shadow: 4px 4px 0 #0f172a; }
   #gameover button {
-    padding: 12px 32px; border: 3px solid #0f172a; box-shadow: 4px 4px 0 #0f172a;
-    border-radius: 8px; font-size: 17px; font-weight: 900; cursor: pointer;
+    padding: 12px 28px; border: 3px solid #0f172a; box-shadow: 4px 4px 0 #0f172a;
+    border-radius: 8px; font-size: 16px; font-weight: 900; cursor: pointer;
     background: #38bdf8; color: #0f172a;
   }
 </style>
@@ -197,14 +259,7 @@
   <button id="fs-btn">⛶ FULLSCREEN</button>
   <div id="room-badge">ROOM <span id="room-code-text">----</span></div>
 
-  <div id="enemy-card">
-    <div>
-      <div class="label" id="enemy-label">AI Challenger</div>
-      <div class="stocks" id="enemy-stocks"></div>
-    </div>
-    <div class="state-pill" id="enemy-state">IDLE</div>
-    <div class="pct" id="enemy-pct">0%</div>
-  </div>
+  <div id="enemy-strip"></div>
 
   <div id="callout"></div>
   <div id="reticle"></div>
@@ -225,42 +280,117 @@
   </div>
 
   <div id="legend">
-    <b>WASD</b> Move &nbsp;|&nbsp; <b>Mouse</b> Aim &nbsp;|&nbsp; <b>Tab</b> Lock &nbsp;|&nbsp; <b>Space</b> Jump &nbsp;|&nbsp; <b>C</b> Duck &nbsp;|&nbsp; <b>Shift</b> Dodge<br>
+    <b>WASD</b> Move &nbsp;|&nbsp; <b>Mouse</b> Aim &nbsp;|&nbsp; <b>Tab</b> Lock &nbsp;|&nbsp; <b>Space</b> Jump &nbsp;|&nbsp; <b>C</b> Duck &nbsp;|&nbsp; <b>Shift</b> Dodge &nbsp;|&nbsp; <b>ESC</b> Pause<br>
     <b>G</b> <span style="color:#38bdf8">Rooted Block (Guard Burst)</span> &nbsp;|&nbsp; <b>Q</b> <span style="color:#4ade80">Grab / Breakout (3x)</span> &nbsp;|&nbsp; <b>Ctrl</b> <span style="color:#ef4444">Down Smash Spike</span><br>
     <b>Hold Alt + Attack</b> <span style="color:#fb923c">Charge Heavy (Scaling Hitbox, DMG &amp; KB)</span> &nbsp;|&nbsp; <b>LMB</b> Horiz &nbsp;|&nbsp; <b>RMB</b> Vert &nbsp;|&nbsp; <b>F</b> Parry &nbsp;|&nbsp; <b>R</b> Special &nbsp;|&nbsp; <b>M</b> Audio
   </div>
 </div>
 
+<div id="top-player-bar">
+  <span class="top-lbl">PLAYERS:</span>
+  <button class="pcount-pill" data-pcount="1">1P</button>
+  <button class="pcount-pill active" data-pcount="2">2P</button>
+  <button class="pcount-pill" data-pcount="3">3P</button>
+  <button class="pcount-pill" data-pcount="4">4P</button>
+</div>
+
 <div id="overlay">
   <div id="overlay-inner">
     <h1>SMASH ARENA 3D</h1>
-    <p>6 Giant Stages • 7 Fighters • Q Breakout • G Rooted Block • Alt Charged Heavies</p>
+    <p>6 Giant Stages • 7 Fighters • Up to 4-Player Online &amp; Matchmaking</p>
 
-    <div class="section-title">Stage Select (Host picks in Online)</div>
-    <div id="stage-grid"></div>
+    <!-- MAIN HUB -->
+    <div id="panel-hub" class="menu-panel active">
+      <div class="hub-grid">
+        <div class="hub-tile" data-open="panel-players">
+          <div class="kicker">Player Count</div>
+          <div class="val" id="hub-pcount-val">2 Players</div>
+          <div class="sub">1v1 Duel or 4P Free-For-All</div>
+        </div>
+        <div class="hub-tile" data-open="panel-stage">
+          <div class="kicker">Stage Menu</div>
+          <div class="val" id="hub-stage-val">Dungeon Keep</div>
+          <div class="sub">Host picks in Online</div>
+        </div>
+        <div class="hub-tile" data-open="panel-char">
+          <div class="kicker">Fighter Menu</div>
+          <div class="val" id="hub-char-val">Knight</div>
+          <div class="sub">Stats, weight &amp; silhouettes</div>
+        </div>
+        <div class="hub-tile" data-open="panel-weapon">
+          <div class="kicker">Weapon Menu</div>
+          <div class="val" id="hub-weapon-val">Warhammer</div>
+          <div class="sub">Arcs, reach &amp; R Special</div>
+        </div>
+      </div>
 
-    <div class="section-title">Fighter Select</div>
-    <div id="char-grid"></div>
-
-    <div class="section-title">Weapon Select</div>
-    <div id="weapon-grid"></div>
-
-    <div class="menu-row">
-      <button class="btn btn-ai" id="btn-ai">1P VS AI</button>
-      <button class="btn btn-host" id="btn-host">HOST ONLINE</button>
-      <button class="btn btn-join" id="btn-join-open">JOIN ONLINE</button>
+      <div class="menu-row">
+        <button class="btn btn-ai" id="btn-ai">PLAY VS AI</button>
+        <button class="btn btn-mm" id="btn-matchmake">MATCHMAKING</button>
+        <button class="btn btn-host" id="btn-host">HOST ONLINE</button>
+        <button class="btn btn-join" id="btn-join-open">JOIN ONLINE</button>
+        <button class="btn btn-cancel" id="btn-cancel-net" style="display:none;">CANCEL</button>
+      </div>
+      <div id="join-box">
+        <input id="room-input" maxlength="4" placeholder="CODE" />
+        <button class="btn btn-join" id="btn-join-go">CONNECT</button>
+      </div>
+      <div id="net-status"></div>
     </div>
-    <div id="join-box">
-      <input id="room-input" maxlength="4" placeholder="CODE" />
-      <button class="btn btn-join" id="btn-join-go">CONNECT</button>
+
+    <!-- PLAYER COUNT SUB-MENU -->
+    <div id="panel-players" class="menu-panel">
+      <div class="sub-header">
+        <button class="btn-back" data-back="panel-hub">← BACK</button>
+        <div class="sub-title">SELECT PLAYER COUNT</div>
+      </div>
+      <div id="pcount-grid"></div>
     </div>
-    <div id="net-status"></div>
+
+    <!-- STAGE SUB-MENU -->
+    <div id="panel-stage" class="menu-panel">
+      <div class="sub-header">
+        <button class="btn-back" data-back="panel-hub">← BACK</button>
+        <div class="sub-title">STAGE SELECT</div>
+      </div>
+      <div id="stage-grid"></div>
+    </div>
+
+    <!-- CHARACTER SUB-MENU -->
+    <div id="panel-char" class="menu-panel">
+      <div class="sub-header">
+        <button class="btn-back" data-back="panel-hub">← BACK</button>
+        <div class="sub-title">FIGHTER SELECT</div>
+      </div>
+      <div id="char-grid"></div>
+    </div>
+
+    <!-- WEAPON SUB-MENU -->
+    <div id="panel-weapon" class="menu-panel">
+      <div class="sub-header">
+        <button class="btn-back" data-back="panel-hub">← BACK</button>
+        <div class="sub-title">WEAPON SELECT</div>
+      </div>
+      <div id="weapon-grid"></div>
+    </div>
+  </div>
+</div>
+
+<div id="pause-menu">
+  <h2>PAUSED</h2>
+  <div class="pause-actions">
+    <button class="btn btn-join" id="btn-resume">RESUME</button>
+    <button class="btn btn-ai" id="btn-pause-rematch">REMATCH</button>
+    <button class="btn btn-mm" id="btn-leave-game">LEAVE GAME</button>
   </div>
 </div>
 
 <div id="gameover">
   <h2 id="winner-text">VICTORY!</h2>
-  <button id="restart-btn">REMATCH</button>
+  <div class="menu-row">
+    <button id="restart-btn">REMATCH</button>
+    <button id="gameover-leave-btn" style="background:#f43f5e;color:#fff;">LEAVE GAME</button>
+  </div>
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -454,7 +584,7 @@ function playBrassChord(freq, now, dur) {
 }
 
 function playBGMBeat() {
-  if (!audioCtx || !soundEnabled || matchOver) return;
+  if (!audioCtx || !soundEnabled || matchOver || paused) return;
   const now = audioCtx.currentTime;
   const step = bgmStep % 32, barStep = step % 16;
   if (barStep % 4 === 0 || barStep === 14) {
@@ -490,7 +620,7 @@ function startBGM() { if (!bgmTimer) bgmTimer = setInterval(playBGMBeat, 101); }
 function stopBGM() { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } }
 
 /* ============================================================================
-   1. STAGES, CHARACTERS, WEAPONS & MOVES
+   1. STAGES, CHARACTERS, WEAPONS, PLAYER COUNTS & MOVES
 ============================================================================ */
 const STAGES = {
   dungeon: { name: 'Dungeon Keep', desc: '2X Floating castle • Stairs & torches' },
@@ -522,6 +652,14 @@ const WEAPONS = {
 };
 let selectedWeaponKey = 'Hammer';
 
+const PLAYER_COUNT_OPTIONS = [
+  { count: 1, label: '1 Player', desc: 'Solo practice / sandbox' },
+  { count: 2, label: '2 Players', desc: '1v1 Duel or AI' },
+  { count: 3, label: '3 Players', desc: 'Triple Threat FFA' },
+  { count: 4, label: '4 Players', desc: '4P Smash Brawl' },
+];
+let selectedPlayerCount = 2;
+
 const CONFIG = {
   GRAVITY: 44, MOVE_SPEED: 15, AIR_MOVE_MULT: 0.48, JUMP_VEL: 19.5,
   BLAST_RADIUS: 136, BLAST_Y_MIN: -32, BLAST_Y_MAX: 62,
@@ -529,6 +667,13 @@ const CONFIG = {
   DODGE_SPEED: 42, DODGE_COOLDOWN: 0.52, SPECIAL_COOLDOWN: 5.0,
   GRAB_RANGE: 5.2, GRAB_DURATION: 3.0, MAX_CHARGE: 1.15,
 };
+
+const SPAWN_POINTS = [
+  new THREE.Vector3(-12, 4, 0),
+  new THREE.Vector3(12, 4, 0),
+  new THREE.Vector3(0, 4, -12),
+  new THREE.Vector3(0, 4, 12),
+];
 
 const BASE_MOVES = {
   Horizontal:   { startup: 0.14, active: 0.13, recovery: 0.20, dmg: 12, baseKB: 13, range: 5.0, color: 0xfde047, hitY: 2.3, yTol: 1.7 },
@@ -585,62 +730,6 @@ function isHitInsideArc(attacker, defender, move) {
   if (Math.abs(dy) > move.yTol) return false;
   if (move.arcAngle >= Math.PI * 1.9 || flatDist < 1.1) return true;
   return (dx * Math.sin(attacker.facingYaw) + dz * Math.cos(attacker.facingYaw)) / flatDist >= Math.cos(move.arcAngle * 0.5);
-}
-
-const stageGrid = document.getElementById('stage-grid');
-Object.entries(STAGES).forEach(([key, s]) => {
-  const card = document.createElement('div');
-  card.className = 's-card' + (key === selectedStageKey ? ' selected' : '');
-  card.dataset.stage = key;
-  card.innerHTML = `<div class="s-name">${s.name}</div><div class="s-desc">${s.desc}</div>`;
-  card.addEventListener('click', () => {
-    if (mode === 'client' && netConnected) return;
-    selectedStageKey = key;
-    document.querySelectorAll('.s-card').forEach(el => el.classList.remove('selected'));
-    card.classList.add('selected');
-    loadStage(key);
-  });
-  stageGrid.appendChild(card);
-});
-
-const charGrid = document.getElementById('char-grid');
-Object.entries(CHARACTERS).forEach(([key, c]) => {
-  const card = document.createElement('div');
-  card.className = 'c-card' + (key === selectedCharKey ? ' selected' : '');
-  card.innerHTML = `<div class="c-name">${c.name}</div><div class="c-desc">${c.desc}</div>`;
-  card.addEventListener('click', () => {
-    selectedCharKey = key;
-    document.querySelectorAll('.c-card').forEach(el => el.classList.remove('selected'));
-    card.classList.add('selected');
-    applyCharacterMesh(player, key);
-    document.getElementById('player-label').textContent = `You (${c.name})`;
-  });
-  charGrid.appendChild(card);
-});
-
-const weaponGrid = document.getElementById('weapon-grid');
-Object.entries(WEAPONS).forEach(([key, w]) => {
-  const card = document.createElement('div');
-  card.className = 'w-card' + (key === selectedWeaponKey ? ' selected' : '');
-  card.innerHTML = `<div class="w-name">${w.name}</div><div class="w-stats">${w.summary}</div><div class="w-spec">${w.specialDesc}</div>`;
-  card.addEventListener('click', () => {
-    selectedWeaponKey = key;
-    document.querySelectorAll('.w-card').forEach(c => c.classList.remove('selected'));
-    card.classList.add('selected');
-    equipWeaponMesh(player, key);
-  });
-  weaponGrid.appendChild(card);
-});
-
-function resolveRPS(attackAction, defenderState, defenderAction, defenderCrouching) {
-  if (attackAction === 'Special') return defenderState === 'Dodge' ? 'DODGED' : 'HIT';
-  if (defenderState === 'Parry') {
-    if (['Horizontal', 'Vertical', 'JumpAttack', 'DownSmash'].includes(attackAction)) return 'PARRY';
-    if (attackAction === 'Throw') return 'GUARD_BREAK';
-  }
-  if (defenderState === 'Dodge' && ['Vertical', 'Throw', 'JumpAttack', 'DownSmash'].includes(attackAction)) return 'DODGED';
-  if (attackAction === 'Horizontal' && (defenderCrouching || defenderAction === 'CrouchAttack')) return 'DUCKED';
-  return 'HIT';
 }
 
 /* ============================================================================
@@ -821,7 +910,7 @@ const blastRing = new THREE.Mesh(new THREE.TorusGeometry(CONFIG.BLAST_RADIUS, 0.
 blastRing.rotation.x = Math.PI / 2; blastRing.position.y = 0.5; scene.add(blastRing);
 
 /* ============================================================================
-   4. FIGHTERS, CHARACTER EXTRAS & WEAPONS
+   4. FIGHTERS, CHARACTER EXTRAS & WEAPONS (UP TO 4 PLAYERS)
 ============================================================================ */
 function createHand(matSkin, matArmor, isGripping = false) {
   const hand = new THREE.Group();
@@ -898,7 +987,7 @@ function applyCharacterMesh(f, charKey) {
 
 const redDamageColor = new THREE.Color(0xdc2626), tempColor = new THREE.Color();
 
-function createFighter(primaryColor, accentColor, isAI = false, startWeapon = 'Hammer', startChar = 'Knight') {
+function createFighter(slotIndex, primaryColor, accentColor, isAI = false, startWeapon = 'Hammer', startChar = 'Knight') {
   const root = new THREE.Group(); scene.add(root);
   const bodyPivot = new THREE.Group(); bodyPivot.position.y = 1.12; root.add(bodyPivot);
   const matMain = new THREE.MeshToonMaterial({ color: primaryColor, gradientMap: toonGradient });
@@ -946,6 +1035,7 @@ function createFighter(primaryColor, accentColor, isAI = false, startWeapon = 'H
   chargeAura.rotation.x = Math.PI / 2; chargeAura.position.set(0, 0.35, 0); root.add(chargeAura);
 
   const fObj = {
+    slotIndex, peerId: null, isRemote: false, activeInMatch: true, label: `P${slotIndex + 1}`,
     root, bodyPivot, head, leftLegPivot, rightLegPivot, leftArmPivot, rightArmPivot, hammerPivot, parryShield, guardBubble, chargeAura, rushCone,
     matMain, matAccent, matSkin, originalColor: new THREE.Color(primaryColor),
     weaponKey: startWeapon, charKey: startChar, charExtras: null, isAI,
@@ -961,8 +1051,125 @@ function createFighter(primaryColor, accentColor, isAI = false, startWeapon = 'H
   return fObj;
 }
 
-const player = createFighter(0x0284c7, 0x38bdf8, false, 'Hammer', 'Knight');
-const enemy  = createFighter(0xe11d48, 0xfde047, true, 'Katana', 'Challenger');
+const SLOT_COLORS = [
+  { main: 0x0284c7, accent: 0x38bdf8 },
+  { main: 0xe11d48, accent: 0xfde047 },
+  { main: 0x16a34a, accent: 0x86efac },
+  { main: 0x9333ea, accent: 0xe879f9 },
+];
+
+const fighters = [
+  createFighter(0, SLOT_COLORS[0].main, SLOT_COLORS[0].accent, false, 'Hammer', 'Knight'),
+  createFighter(1, SLOT_COLORS[1].main, SLOT_COLORS[1].accent, true,  'Katana', 'Challenger'),
+  createFighter(2, SLOT_COLORS[2].main, SLOT_COLORS[2].accent, true,  'Spear',  'Orc'),
+  createFighter(3, SLOT_COLORS[3].main, SLOT_COLORS[3].accent, true,  'Axe',    'DarkKnight'),
+];
+let localSlot = 0;
+function getLocalFighter() { return fighters[localSlot] || fighters[0]; }
+function getOpponents(f) { return fighters.filter(o => o !== f && o.activeInMatch && o.stocks > 0); }
+function getNearestOpponent(f) {
+  const opps = getOpponents(f);
+  if (!opps.length) return null;
+  let best = opps[0], bestD = f.pos.distanceToSquared(best.pos);
+  for (let i = 1; i < opps.length; i++) { const d = f.pos.distanceToSquared(opps[i].pos); if (d < bestD) { best = opps[i]; bestD = d; } }
+  return best;
+}
+
+/* ============================================================================
+   5. MENU NAVIGATION & SUB-MENUS
+============================================================================ */
+function openPanel(panelId) {
+  document.querySelectorAll('.menu-panel').forEach(p => p.classList.toggle('active', p.id === panelId));
+}
+document.querySelectorAll('[data-open], [data-back]').forEach(el => {
+  el.addEventListener('click', () => openPanel(el.dataset.open || el.dataset.back));
+});
+
+function setPlayerCount(count) {
+  selectedPlayerCount = count;
+  document.querySelectorAll('.pcount-pill').forEach(b => b.classList.toggle('active', Number(b.dataset.pcount) === count));
+  document.querySelectorAll('.pc-card').forEach(c => c.classList.toggle('selected', Number(c.dataset.pcount) === count));
+  document.getElementById('hub-pcount-val').textContent = `${count} ${count === 1 ? 'Player' : 'Players'}`;
+}
+document.querySelectorAll('.pcount-pill').forEach(b => b.addEventListener('click', () => setPlayerCount(Number(b.dataset.pcount))));
+
+const pcountGrid = document.getElementById('pcount-grid');
+PLAYER_COUNT_OPTIONS.forEach(opt => {
+  const card = document.createElement('div');
+  card.className = 'pc-card' + (opt.count === selectedPlayerCount ? ' selected' : '');
+  card.dataset.pcount = opt.count;
+  card.innerHTML = `<div class="pc-name">${opt.label}</div><div class="pc-desc">${opt.desc}</div>`;
+  card.addEventListener('click', () => { setPlayerCount(opt.count); openPanel('panel-hub'); });
+  pcountGrid.appendChild(card);
+});
+
+const stageGrid = document.getElementById('stage-grid');
+Object.entries(STAGES).forEach(([key, s]) => {
+  const card = document.createElement('div');
+  card.className = 's-card' + (key === selectedStageKey ? ' selected' : '');
+  card.dataset.stage = key;
+  card.innerHTML = `<div class="s-name">${s.name}</div><div class="s-desc">${s.desc}</div>`;
+  card.addEventListener('click', () => {
+    if (netRole === 'client' && hasActiveNetPeers()) return;
+    selectedStageKey = key;
+    document.getElementById('hub-stage-val').textContent = s.name;
+    document.querySelectorAll('.s-card').forEach(el => el.classList.toggle('selected', el.dataset.stage === key));
+    loadStage(key);
+    broadcastNet({ type: 'stage', stage: key });
+    openPanel('panel-hub');
+  });
+  stageGrid.appendChild(card);
+});
+
+const charGrid = document.getElementById('char-grid');
+Object.entries(CHARACTERS).forEach(([key, c]) => {
+  const card = document.createElement('div');
+  card.className = 'c-card' + (key === selectedCharKey ? ' selected' : '');
+  card.innerHTML = `<div class="c-name">${c.name}</div><div class="c-desc">${c.desc}</div>`;
+  card.addEventListener('click', () => {
+    selectedCharKey = key;
+    document.getElementById('hub-char-val').textContent = c.name;
+    document.querySelectorAll('.c-card').forEach(el => el.classList.toggle('selected', el.dataset.char === key));
+    card.classList.add('selected');
+    applyCharacterMesh(getLocalFighter(), key);
+    document.getElementById('player-label').textContent = `You (${c.name})`;
+    openPanel('panel-hub');
+  });
+  charGrid.appendChild(card);
+});
+charGrid.querySelectorAll('.c-card').forEach((el, i) => { el.dataset.char = Object.keys(CHARACTERS)[i]; });
+
+const weaponGrid = document.getElementById('weapon-grid');
+Object.entries(WEAPONS).forEach(([key, w]) => {
+  const card = document.createElement('div');
+  card.className = 'w-card' + (key === selectedWeaponKey ? ' selected' : '');
+  card.innerHTML = `<div class="w-name">${w.name}</div><div class="w-stats">${w.summary}</div><div class="w-spec">${w.specialDesc}</div>`;
+  card.addEventListener('click', () => {
+    selectedWeaponKey = key;
+    document.getElementById('hub-weapon-val').textContent = w.name;
+    document.querySelectorAll('.w-card').forEach(c => c.classList.toggle('selected', c.dataset.weapon === key));
+    equipWeaponMesh(getLocalFighter(), key);
+    openPanel('panel-hub');
+  });
+  weaponGrid.appendChild(card);
+});
+weaponGrid.querySelectorAll('.w-card').forEach((el, i) => { el.dataset.weapon = Object.keys(WEAPONS)[i]; });
+
+function resolveRPS(attackAction, defenderState, defenderAction, defenderCrouching) {
+  if (attackAction === 'Special') return defenderState === 'Dodge' ? 'DODGED' : 'HIT';
+  if (defenderState === 'Parry') {
+    if (['Horizontal', 'Vertical', 'JumpAttack', 'DownSmash'].includes(attackAction)) return 'PARRY';
+    if (attackAction === 'Throw') return 'GUARD_BREAK';
+  }
+  if (defenderState === 'Dodge' && ['Vertical', 'Throw', 'JumpAttack', 'DownSmash'].includes(attackAction)) return 'DODGED';
+  if (attackAction === 'Horizontal' && (defenderCrouching || defenderAction === 'CrouchAttack')) return 'DUCKED';
+  return 'HIT';
+}
+
+/* ============================================================================
+   6. GRAB, BREAKOUT, VFX & PROJECTILES
+============================================================================ */
+const vfxList = [], craters = [], projectiles = [], particles = [];
 
 function releaseHold(holder, shouldThrow = true) {
   if (!holder.isHolding || !holder.heldTarget) return;
@@ -978,47 +1185,42 @@ function releaseHold(holder, shouldThrow = true) {
     SFX.hit(victim.damage, true); shakeAmount = 0.85; spawnShockwave(victim.pos, 0x4ade80);
     spawnDamagePopup(victim.pos.clone().add(new THREE.Vector3(0, 2.5, 0)), '+14 THROWN!', '#4ade80');
     showCallout('THROWN!', '#4ade80');
-    if (netConnected && conn && conn.open) conn.send({ type: 'throwRelease', dx: dirX, dz: dirZ });
+    broadcastNet({ type: 'throwRelease', targetSlot: victim.slotIndex, dx: dirX, dz: dirZ });
   }
 }
 
 function releaseGrabbedFighter(victim, escaped = false) {
-  const holder = player.heldTarget === victim ? player : (enemy.heldTarget === victim ? enemy : null);
+  const holder = fighters.find(f => f.heldTarget === victim) || null;
   if (holder) { holder.isHolding = false; holder.holdTimer = 0; holder.heldTarget = null; }
   victim.breakoutPresses = 0; victim.state = 'Idle';
   if (escaped) {
     victim.vel.y = 9.5; victim.grounded = false; SFX.jump(true); spawnShockwave(victim.pos, 0xfde047, 3.4);
     showCallout('BREAKOUT!', '#fde047');
-    if (netConnected && conn && conn.open) conn.send({ type: 'breakoutDone' });
+    broadcastNet({ type: 'breakoutDone', targetSlot: victim.slotIndex });
   }
 }
 
-function tryGrabOrThrow(f, opponent) {
+function tryGrabOrThrow(f) {
   if (f.isHolding) { releaseHold(f, true); return; }
   if (f.state !== 'Idle' || f.blocking) return;
-  if (f.pos.distanceTo(opponent.pos) <= CONFIG.GRAB_RANGE) {
-    f.isHolding = true; f.holdTimer = CONFIG.GRAB_DURATION; f.heldTarget = opponent;
-    opponent.state = 'Grabbed'; opponent.action = null; opponent.blocking = false; opponent.breakoutPresses = 0; opponent.vel.set(0, 0, 0);
+  const opps = getOpponents(f).filter(o => f.pos.distanceTo(o.pos) <= CONFIG.GRAB_RANGE);
+  if (opps.length > 0) {
+    const target = opps[0];
+    f.isHolding = true; f.holdTimer = CONFIG.GRAB_DURATION; f.heldTarget = target;
+    target.state = 'Grabbed'; target.action = null; target.blocking = false; target.breakoutPresses = 0; target.vel.set(0, 0, 0);
     SFX.grab(); showCallout('GRABBED! (Q/LMB TO THROW)', '#4ade80');
-    if (netConnected && conn && conn.open) conn.send({ type: 'grabbed' });
-  } else {
-    showCallout('TOO FAR', '#94a3b8');
-  }
+    broadcastNet({ type: 'grabbed', holderSlot: f.slotIndex, targetSlot: target.slotIndex });
+  } else showCallout('TOO FAR', '#94a3b8');
 }
 
-function resetFighterPosition(f, x, z) {
+function resetFighterPosition(f, slotIdx) {
   if (f.isHolding) releaseHold(f, false);
-  f.pos.set(x, 4, z); f.vel.set(0, 0, 0); f.damage = 0; f.state = 'Idle'; f.action = null; f.stateTimer = 0;
+  const sp = SPAWN_POINTS[slotIdx % SPAWN_POINTS.length];
+  f.pos.copy(sp); f.vel.set(0, 0, 0); f.damage = 0; f.state = 'Idle'; f.action = null; f.stateTimer = 0;
   f.jumpsLeft = 2; f.spiked = false; f.blocking = false; f.blockHp = f.maxBlockHp; f.blockBrokenTimer = 0;
   f.breakoutPresses = 0; f.chargeTime = 0; f.chargeParticleTimer = 0; f.pendingHeavyAction = null; f.heavyChargeRatio = 0; f.heavyDmgScale = 1; f.heavyKbScale = 1;
   f.matMain.color.copy(f.originalColor); f.rushCone.material.opacity = 0; f.guardBubble.material.opacity = 0; f.chargeAura.material.opacity = 0; f.root.position.copy(f.pos);
 }
-resetFighterPosition(player, -10, 0); resetFighterPosition(enemy, 10, 0);
-
-/* ============================================================================
-   5. VFX, CHARGE PARTICLES, HEAVY HITBOX VISUALS & PROJECTILES
-============================================================================ */
-const vfxList = [], craters = [], projectiles = [], particles = [];
 
 function spawnChargeParticles(f, ratio) {
   const count = 3 + Math.floor(ratio * 7);
@@ -1027,12 +1229,8 @@ function spawnChargeParticles(f, ratio) {
     const angle = Math.random() * Math.PI * 2;
     const radius = 2.6 + Math.random() * 2.2 * (1 - ratio * 0.45);
     const start = f.pos.clone().add(new THREE.Vector3(Math.cos(angle) * radius, 0.3 + Math.random() * 2.4, Math.sin(angle) * radius));
-    const mesh = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.14 + ratio * 0.14, 0),
-      new THREE.MeshBasicMaterial({ color: colors[i % colors.length], transparent: true, opacity: 0.95 })
-    );
-    mesh.position.copy(start);
-    scene.add(mesh);
+    const mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.14 + ratio * 0.14, 0), new THREE.MeshBasicMaterial({ color: colors[i % colors.length], transparent: true, opacity: 0.95 }));
+    mesh.position.copy(start); scene.add(mesh);
     particles.push({ mesh, target: f.pos.clone().add(new THREE.Vector3(0, 1.5, 0)), life: 0.24, maxLife: 0.24 });
   }
 }
@@ -1063,7 +1261,7 @@ function spawnBladeWaveProjectile(owner, isRemote = false) {
   outer.rotation.y = Math.PI / 2; grp.add(outer);
   grp.position.copy(owner.pos).add(new THREE.Vector3(Math.sin(owner.facingYaw) * 2.0, 1.8, Math.cos(owner.facingYaw) * 2.0));
   grp.rotation.y = owner.facingYaw; scene.add(grp); SFX.bladeWave();
-  projectiles.push({ kind: 'blade', mesh: grp, owner, target: owner === player ? enemy : player, vel: new THREE.Vector3(Math.sin(owner.facingYaw) * 46, 0, Math.cos(owner.facingYaw) * 46), life: 1.05, trailTimer: 0, isRemote, hitDone: false });
+  projectiles.push({ kind: 'blade', mesh: grp, owner, vel: new THREE.Vector3(Math.sin(owner.facingYaw) * 46, 0, Math.cos(owner.facingYaw) * 46), life: 1.05, isRemote, hitDone: false });
 }
 
 function spawnSpearHookProjectile(owner, isRemote = false) {
@@ -1073,7 +1271,7 @@ function spawnSpearHookProjectile(owner, isRemote = false) {
   grp.rotation.y = owner.facingYaw; scene.add(grp);
   const chainLinks = Array.from({ length: 8 }, (_, i) => { const lk = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 6), new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x4ade80 : 0xffffff })); scene.add(lk); return lk; });
   SFX.hook();
-  projectiles.push({ kind: 'spearHook', mesh: grp, chainLinks, owner, target: owner === player ? enemy : player, vel: new THREE.Vector3(Math.sin(owner.facingYaw) * 56, 0, Math.cos(owner.facingYaw) * 56), life: 0.62, isRemote, hitDone: false });
+  projectiles.push({ kind: 'spearHook', mesh: grp, chainLinks, owner, vel: new THREE.Vector3(Math.sin(owner.facingYaw) * 56, 0, Math.cos(owner.facingYaw) * 56), life: 0.62, isRemote, hitDone: false });
 }
 
 function applySpearPull(attacker, defender) {
@@ -1120,10 +1318,7 @@ function spawnTelegraph(f, type) {
 }
 
 function spawnSlashArc(f, type, move) {
-  const rInner = Math.max(1.2, move.range * 0.42);
-  const cr = move.chargeRatio || 0;
-  const isHeavy = cr > 0.05;
-
+  const rInner = Math.max(1.2, move.range * 0.42), cr = move.chargeRatio || 0, isHeavy = cr > 0.05;
   if (type === 'Horizontal') {
     const grp = new THREE.Group();
     const arc = new THREE.Mesh(new THREE.RingGeometry(rInner, move.range, 40, 1, -move.arcAngle * 0.5, move.arcAngle), new THREE.MeshBasicMaterial({ color: isHeavy ? 0xf97316 : move.color, side: THREE.DoubleSide, transparent: true, opacity: 0.94 }));
@@ -1179,7 +1374,7 @@ function spawnShockwave(pos, color = 0xffffff, growAmt = 4.5) {
 }
 
 function spawnDodgeGhost(f, overrideColor = null) {
-  const ghost = new THREE.Mesh(new THREE.CapsuleGeometry(0.45, 1.4, 6, 10), new THREE.MeshBasicMaterial({ color: overrideColor || (f.isAI ? 0xf43f5e : 0x38bdf8), transparent: true, opacity: 0.44 }));
+  const ghost = new THREE.Mesh(new THREE.CapsuleGeometry(0.45, 1.4, 6, 10), new THREE.MeshBasicMaterial({ color: overrideColor || (f.slotIndex === 0 ? 0x38bdf8 : 0xf43f5e), transparent: true, opacity: 0.44 }));
   ghost.position.copy(f.pos).add(new THREE.Vector3(0, 1.4, 0)); ghost.rotation.y = f.facingYaw; scene.add(ghost);
   vfxList.push({ mesh: ghost, life: 0.22, maxLife: 0.22, grow: 0.15 });
 }
@@ -1191,102 +1386,249 @@ function spawnBlastBeam(pos, color) {
 }
 
 /* ============================================================================
-   6. ONLINE MULTIPLAYER (PEERJS + HOST STAGE AUTHORITY)
+   7. MATCHMAKING & 4-PLAYER ONLINE MESH (PEERJS)
 ============================================================================ */
-let mode = 'ai', peer = null, conn = null, netConnected = false, lastSyncTime = 0, heartbeatInterval = null, activeRoomCode = '';
+let netRole = 'offline'; // 'offline' | 'host' | 'client' | 'mm'
+let peer = null, peerConns = new Map(), heartbeatInterval = null, lastSyncTime = 0, activeRoomCode = '';
+let mmSearchTimer = null, mmSlotIdx = 0;
 const PEER_CONFIG = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] } };
 
+function hasActiveNetPeers() { return Array.from(peerConns.values()).some(c => c && c.open); }
+function broadcastNet(payload) {
+  peerConns.forEach(c => { if (c && c.open) { try { c.send(payload); } catch (e) {} } });
+}
 function makeRoomCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
 }
-function startHeartbeat() { clearInterval(heartbeatInterval); heartbeatInterval = setInterval(() => { if (conn && conn.open) conn.send({ type: 'ping' }); }, 2000); }
+function startHeartbeat() {
+  clearInterval(heartbeatInterval);
+  heartbeatInterval = setInterval(() => broadcastNet({ type: 'ping', fromSlot: localSlot }), 2000);
+}
+function cleanupNet() {
+  clearInterval(heartbeatInterval); heartbeatInterval = null;
+  clearTimeout(mmSearchTimer); mmSearchTimer = null;
+  peerConns.forEach(c => { try { c.close(); } catch (e) {} });
+  peerConns.clear();
+  if (peer && !peer.destroyed) { try { peer.destroy(); } catch (e) {} }
+  peer = null; netRole = 'offline'; activeRoomCode = '';
+  fighters.forEach((f, idx) => { f.isRemote = false; f.peerId = null; if (idx > 0) f.isAI = true; });
+  document.getElementById('room-badge').style.display = 'none';
+  document.getElementById('btn-cancel-net').style.display = 'none';
+}
 
-function setupConnection(c) {
-  conn = c;
-  conn.on('open', () => {
-    netConnected = true; startHeartbeat(); document.getElementById('net-status').textContent = 'CONNECTED! Starting match...';
-    if (mode === 'host') conn.send({ type: 'stage', stage: selectedStageKey });
-    if (!gameActive) setTimeout(() => startMatch(), 450);
+function assignRemoteSlot(peerId) {
+  for (let i = 1; i < selectedPlayerCount; i++) {
+    if (!fighters[i].isRemote || fighters[i].peerId === peerId) {
+      fighters[i].isRemote = true; fighters[i].isAI = false; fighters[i].peerId = peerId;
+      return i;
+    }
+  }
+  return 1;
+}
+
+function bindPeerConnection(c, forcedSlot = null) {
+  const pid = c.peer;
+  peerConns.set(pid, c);
+  c.on('open', () => {
+    startHeartbeat();
+    const slot = forcedSlot ?? (netRole === 'host' ? assignRemoteSlot(pid) : 1);
+    document.getElementById('net-status').textContent = `Connected (${peerConns.size + 1}/${selectedPlayerCount} players)`;
+    if (netRole === 'host') {
+      c.send({ type: 'welcome', slot, stage: selectedStageKey, playerCount: selectedPlayerCount });
+      broadcastNet({ type: 'stage', stage: selectedStageKey });
+    }
+    if (!gameActive && (netRole === 'host' || peerConns.size + 1 >= selectedPlayerCount)) {
+      setTimeout(() => startMatch(), 450);
+    }
   });
-  conn.on('data', (msg) => {
-    if (msg.type === 'ping') { if (conn && conn.open) conn.send({ type: 'pong' }); return; }
-    if (msg.type === 'pong') return;
-    if (msg.type === 'stage' && mode === 'client') {
-      loadStage(msg.stage); document.querySelectorAll('.s-card').forEach(el => el.classList.toggle('selected', el.dataset.stage === msg.stage)); return;
+  c.on('data', (msg) => {
+    if (msg.type === 'ping') return;
+    if (msg.type === 'welcome' && netRole === 'client') {
+      localSlot = msg.slot || 1;
+      if (msg.stage) { loadStage(msg.stage); selectedStageKey = msg.stage; }
+      if (msg.playerCount) setPlayerCount(msg.playerCount);
+      return;
+    }
+    if (msg.type === 'stage' && netRole === 'client') {
+      loadStage(msg.stage);
+      document.querySelectorAll('.s-card').forEach(el => el.classList.toggle('selected', el.dataset.stage === msg.stage));
+      return;
     }
     if (msg.type === 'state') {
-      enemy.pos.set(msg.x, msg.y, msg.z); enemy.vel.set(msg.vx, msg.vy, msg.vz); enemy.facingYaw = msg.yaw;
-      enemy.crouching = msg.crouch; enemy.blocking = !!msg.blocking; enemy.blockHp = msg.blockHp ?? enemy.blockHp;
-      enemy.chargeTime = msg.chargeTime ?? 0; enemy.heavyChargeRatio = msg.heavyChargeRatio ?? 0;
-      enemy.damage = msg.dmg; enemy.stocks = msg.stocks; enemy.state = msg.state;
-      if (msg.char && msg.char !== enemy.charKey) applyCharacterMesh(enemy, msg.char);
-      if (msg.weapon && msg.weapon !== enemy.weaponKey) equipWeaponMesh(enemy, msg.weapon);
-      if (msg.action && msg.action !== enemy.action) {
-        enemy.action = msg.action; enemy.stateTimer = 0; enemy.telegraphShown = false; enemy.hitRegistered = false;
+      const f = fighters[msg.slot];
+      if (!f || f.slotIndex === localSlot) return;
+      f.isRemote = true; f.isAI = false;
+      f.pos.set(msg.x, msg.y, msg.z); f.vel.set(msg.vx, msg.vy, msg.vz); f.facingYaw = msg.yaw;
+      f.crouching = msg.crouch; f.blocking = !!msg.blocking; f.blockHp = msg.blockHp ?? f.blockHp;
+      f.chargeTime = msg.chargeTime ?? 0; f.heavyChargeRatio = msg.heavyChargeRatio ?? 0;
+      f.damage = msg.dmg; f.stocks = msg.stocks; f.state = msg.state;
+      if (msg.char && msg.char !== f.charKey) applyCharacterMesh(f, msg.char);
+      if (msg.weapon && msg.weapon !== f.weaponKey) equipWeaponMesh(f, msg.weapon);
+      if (msg.action && msg.action !== f.action) {
+        f.action = msg.action; f.stateTimer = 0; f.telegraphShown = false; f.hitRegistered = false;
         if (msg.action === 'Dodge') SFX.dodge();
         if (msg.action === 'Special') {
-          if (enemy.weaponKey === 'Katana') spawnBladeWaveProjectile(enemy, true);
-          else if (enemy.weaponKey === 'Spear') spawnSpearHookProjectile(enemy, true);
+          if (f.weaponKey === 'Katana') spawnBladeWaveProjectile(f, true);
+          else if (f.weaponKey === 'Spear') spawnSpearHookProjectile(f, true);
         }
-      } else if (!msg.action) enemy.action = null;
+      } else if (!msg.action) f.action = null;
+      if (netRole === 'host') {
+        peerConns.forEach((other, k) => { if (k !== pid && other.open) other.send(msg); });
+      }
     } else if (msg.type === 'hit') {
-      enemy.heavyDmgScale = msg.hDmg || 1; enemy.heavyKbScale = msg.hKb || 1; enemy.heavyChargeRatio = msg.cRatio || 0;
-      applySmashHit(enemy, player, getMoveData(enemy.weaponKey, msg.action, enemy.heavyChargeRatio) || BASE_MOVES.Horizontal, msg.gb);
-    } else if (msg.type === 'spearPull') applySpearPull(enemy, player);
-    else if (msg.type === 'grabbed') { player.state = 'Grabbed'; player.action = null; player.blocking = false; player.breakoutPresses = 0; showCallout('GRABBED! (MASH Q)', '#f43f5e'); }
-    else if (msg.type === 'breakoutPress') { enemy.breakoutPresses++; showCallout(`ESCAPE ${enemy.breakoutPresses}/3`, '#fde047'); }
-    else if (msg.type === 'breakoutDone') { releaseGrabbedFighter(enemy, true); }
-    else if (msg.type === 'guardBreak') { enemy.blocking = false; enemy.blockHp = 0; enemy.blockBrokenTimer = 2.6; enemy.state = 'Stagger'; enemy.stateTimer = 1.65; showCallout('BLOCK BROKEN!', '#4ade80'); }
-    else if (msg.type === 'throwRelease') {
-      player.damage += 14; const kbMag = 32 + player.damage * 0.25;
-      player.vel.set(msg.dx * kbMag, 14, msg.dz * kbMag); player.grounded = false; player.state = 'Hitstun'; player.stateTimer = 0.65; player.hitFlash = 0.16;
-      SFX.hit(player.damage, true); showCallout('THROWN!', '#f43f5e');
-    } else if (msg.type === 'parry') { player.state = 'Stagger'; player.stateTimer = 0.9; shakeAmount = 0.55; SFX.parry(); spawnShockwave(enemy.pos, 0x22d3ee); showCallout('PARRIED!', '#f43f5e'); }
-    else if (msg.type === 'callout') showCallout(msg.text, msg.color);
+      const att = fighters[msg.attackerSlot], def = fighters[msg.targetSlot];
+      if (!att || !def) return;
+      att.heavyDmgScale = msg.hDmg || 1; att.heavyKbScale = msg.hKb || 1; att.heavyChargeRatio = msg.cRatio || 0;
+      applySmashHit(att, def, getMoveData(att.weaponKey, msg.action, att.heavyChargeRatio) || BASE_MOVES.Horizontal, msg.gb);
+    } else if (msg.type === 'spearPull') {
+      const att = fighters[msg.attackerSlot], def = fighters[msg.targetSlot];
+      if (att && def) applySpearPull(att, def);
+    } else if (msg.type === 'grabbed') {
+      const def = fighters[msg.targetSlot];
+      if (def) { def.state = 'Grabbed'; def.action = null; def.blocking = false; def.breakoutPresses = 0; if (def.slotIndex === localSlot) showCallout('GRABBED! (MASH Q)', '#f43f5e'); }
+    } else if (msg.type === 'breakoutPress') {
+      const def = fighters[msg.targetSlot];
+      if (def) { def.breakoutPresses++; showCallout(`ESCAPE ${def.breakoutPresses}/3`, '#fde047'); }
+    } else if (msg.type === 'breakoutDone') {
+      const def = fighters[msg.targetSlot];
+      if (def) releaseGrabbedFighter(def, true);
+    } else if (msg.type === 'guardBreak') {
+      const def = fighters[msg.targetSlot];
+      if (def) { def.blocking = false; def.blockHp = 0; def.blockBrokenTimer = 2.6; def.state = 'Stagger'; def.stateTimer = 1.65; showCallout('BLOCK BROKEN!', '#4ade80'); }
+    } else if (msg.type === 'throwRelease') {
+      const def = fighters[msg.targetSlot];
+      if (def) {
+        def.damage += 14; const kbMag = 32 + def.damage * 0.25;
+        def.vel.set(msg.dx * kbMag, 14, msg.dz * kbMag); def.grounded = false; def.state = 'Hitstun'; def.stateTimer = 0.65; def.hitFlash = 0.16;
+        SFX.hit(def.damage, true); showCallout('THROWN!', '#f43f5e');
+      }
+    } else if (msg.type === 'parry') {
+      const att = fighters[msg.attackerSlot];
+      if (att) { att.state = 'Stagger'; att.stateTimer = 0.9; shakeAmount = 0.55; SFX.parry(); showCallout('PARRIED!', '#f43f5e'); }
+    } else if (msg.type === 'callout') showCallout(msg.text, msg.color);
     else if (msg.type === 'rematch') { if (msg.stage) loadStage(msg.stage); doRematch(false); }
   });
-  conn.on('close', () => {
-    netConnected = false; clearInterval(heartbeatInterval); showCallout('DISCONNECTED', '#f43f5e');
-    if (mode === 'client' && peer && !peer.destroyed && activeRoomCode) {
-      setTimeout(() => { if (!netConnected && peer && !peer.destroyed) setupConnection(peer.connect('SMASH3D_' + activeRoomCode, { reliable: false })); }, 1500);
-    }
+  c.on('close', () => {
+    peerConns.delete(pid);
+    const f = fighters.find(x => x.peerId === pid);
+    if (f) { f.isRemote = false; f.peerId = null; f.isAI = true; }
+    showCallout('PLAYER LEFT', '#f43f5e');
   });
 }
 
+function startMatchmaking() {
+  initAudio();
+  if (typeof Peer === 'undefined') { document.getElementById('net-status').textContent = 'PeerJS failed to load.'; return; }
+  cleanupNet();
+  netRole = 'mm';
+  const needed = Math.max(2, selectedPlayerCount);
+  if (selectedPlayerCount === 1) setPlayerCount(2);
+  document.getElementById('btn-cancel-net').style.display = 'inline-block';
+  document.getElementById('room-badge').style.display = 'block';
+  document.getElementById('room-code-text').textContent = `MM-${needed}P`;
+
+  let lobbyIdx = 0;
+  const tryLobby = () => {
+    if (netRole !== 'mm') return;
+    const baseId = `SMASH3D_MM_${needed}_${selectedStageKey}_L${lobbyIdx}`;
+    document.getElementById('net-status').textContent = `Matchmaking (${needed}P ${STAGES[selectedStageKey].name})...`;
+    peer = new Peer(baseId, PEER_CONFIG);
+    peer.on('open', () => {
+      localSlot = 0;
+      activeRoomCode = `MM${needed}P`;
+      document.getElementById('net-status').textContent = `Hosting MM Lobby (${needed}P) — waiting for players...`;
+      peer.on('connection', (c) => bindPeerConnection(c));
+    });
+    peer.on('error', (err) => {
+      if (err.type === 'unavailable-id') {
+        try { peer.destroy(); } catch (e) {}
+        peer = new Peer(PEER_CONFIG);
+        peer.on('open', () => {
+          localSlot = 1;
+          const c = peer.connect(baseId, { reliable: false });
+          bindPeerConnection(c, 1);
+        });
+      } else if (lobbyIdx < 3) {
+        lobbyIdx++;
+        mmSearchTimer = setTimeout(tryLobby, 400);
+      }
+    });
+  };
+  tryLobby();
+}
+
 document.getElementById('btn-ai').addEventListener('click', () => {
-  initAudio(); mode = 'ai';
-  const aiWep = Object.keys(WEAPONS)[Math.floor(Math.random() * Object.keys(WEAPONS).length)];
-  const aiChar = Object.keys(CHARACTERS)[Math.floor(Math.random() * Object.keys(CHARACTERS).length)];
-  applyCharacterMesh(enemy, aiChar); equipWeaponMesh(enemy, aiWep);
-  document.getElementById('enemy-label').textContent = `AI (${CHARACTERS[aiChar].name})`;
-  document.getElementById('room-badge').style.display = 'none'; startMatch();
+  initAudio(); cleanupNet(); localSlot = 0;
+  fighters.forEach((f, i) => {
+    f.isRemote = false;
+    if (i === 0) { f.isAI = false; }
+    else if (i < selectedPlayerCount) {
+      f.isAI = true;
+      const wKeys = Object.keys(WEAPONS), cKeys = Object.keys(CHARACTERS);
+      equipWeaponMesh(f, wKeys[Math.floor(Math.random() * wKeys.length)]);
+      applyCharacterMesh(f, cKeys[Math.floor(Math.random() * cKeys.length)]);
+    }
+  });
+  startMatch();
 });
+document.getElementById('btn-matchmake').addEventListener('click', startMatchmaking);
 document.getElementById('btn-host').addEventListener('click', () => {
-  initAudio(); if (typeof Peer === 'undefined') { document.getElementById('net-status').textContent = 'PeerJS failed to load.'; return; }
-  mode = 'host'; activeRoomCode = makeRoomCode();
-  document.getElementById('room-code-text').textContent = activeRoomCode; document.getElementById('room-badge').style.display = 'block'; document.getElementById('enemy-label').textContent = 'Online P2';
+  initAudio(); cleanupNet();
+  if (typeof Peer === 'undefined') { document.getElementById('net-status').textContent = 'PeerJS failed to load.'; return; }
+  netRole = 'host'; localSlot = 0; activeRoomCode = makeRoomCode();
+  document.getElementById('room-code-text').textContent = activeRoomCode;
+  document.getElementById('room-badge').style.display = 'block';
+  document.getElementById('btn-cancel-net').style.display = 'inline-block';
   peer = new Peer('SMASH3D_' + activeRoomCode, PEER_CONFIG);
-  peer.on('open', () => { document.getElementById('net-status').textContent = `Share code ${activeRoomCode} — waiting for P2...`; });
-  peer.on('connection', setupConnection);
+  peer.on('open', () => { document.getElementById('net-status').textContent = `Room ${activeRoomCode} (${selectedPlayerCount}P) — waiting...`; });
+  peer.on('connection', (c) => bindPeerConnection(c));
 });
 document.getElementById('btn-join-open').addEventListener('click', () => { initAudio(); document.getElementById('join-box').style.display = 'flex'; document.getElementById('room-input').focus(); });
 document.getElementById('btn-join-go').addEventListener('click', () => {
   initAudio(); const code = document.getElementById('room-input').value.trim().toUpperCase(); if (code.length < 4 || typeof Peer === 'undefined') return;
-  mode = 'client'; activeRoomCode = code;
-  document.getElementById('room-code-text').textContent = code; document.getElementById('room-badge').style.display = 'block'; document.getElementById('enemy-label').textContent = 'Online Host';
-  peer = new Peer(PEER_CONFIG); peer.on('open', () => setupConnection(peer.connect('SMASH3D_' + code, { reliable: false })));
+  cleanupNet(); netRole = 'client'; activeRoomCode = code;
+  document.getElementById('room-code-text').textContent = code;
+  document.getElementById('room-badge').style.display = 'block';
+  document.getElementById('btn-cancel-net').style.display = 'inline-block';
+  peer = new Peer(PEER_CONFIG);
+  peer.on('open', () => {
+    const c = peer.connect('SMASH3D_' + code, { reliable: false });
+    bindPeerConnection(c);
+  });
+});
+document.getElementById('btn-cancel-net').addEventListener('click', () => {
+  cleanupNet(); document.getElementById('net-status').textContent = 'Cancelled.';
 });
 
 /* ============================================================================
-   7. FULLSCREEN, INPUT, CAMERA & CONTROLS
+   8. FULLSCREEN, PAUSE (ESC), INPUT & CAMERA
 ============================================================================ */
-let keys = {}; function clearKeys() { keys = {}; player.blocking = false; player.pendingHeavyAction = null; player.chargeTime = 0; }
-let camYaw = -Math.PI / 2, camPitch = 0.24, lockedOn = false, gameActive = false, shakeAmount = 0, hitstopTimer = 0, matchOver = false, isMouseDown = false, lastMouseX = 0, lastMouseY = 0, lastCtrlAt = 0;
-const overlay = document.getElementById('overlay'), reticle = document.getElementById('reticle'), fsBtn = document.getElementById('fs-btn');
+let keys = {};
+function clearKeys() { keys = {}; const lp = getLocalFighter(); lp.blocking = false; lp.pendingHeavyAction = null; lp.chargeTime = 0; }
+let camYaw = -Math.PI / 2, camPitch = 0.24, lockedOn = false, gameActive = false, paused = false, shakeAmount = 0, hitstopTimer = 0, matchOver = false, isMouseDown = false, lastMouseX = 0, lastMouseY = 0, lastCtrlAt = 0;
+const overlay = document.getElementById('overlay'), pauseMenu = document.getElementById('pause-menu'), reticle = document.getElementById('reticle'), fsBtn = document.getElementById('fs-btn');
+
+function setPaused(val) {
+  if (!gameActive || matchOver) return;
+  paused = val; clearKeys(); isMouseDown = false;
+  pauseMenu.style.display = paused ? 'flex' : 'none';
+  if (paused) { try { document.exitPointerLock?.(); } catch (e) {} }
+  else requestSafePointerLock();
+}
+function leaveToMenu() {
+  paused = false; matchOver = false; gameActive = false; stopBGM(); clearKeys(); cleanupNet();
+  pauseMenu.style.display = 'none'; document.getElementById('gameover').style.display = 'none';
+  overlay.style.display = 'flex'; openPanel('panel-hub');
+  try { document.exitPointerLock?.(); } catch (e) {}
+}
+document.getElementById('btn-resume').addEventListener('click', () => setPaused(false));
+document.getElementById('btn-pause-rematch').addEventListener('click', () => { setPaused(false); doRematch(true); });
+document.getElementById('btn-leave-game').addEventListener('click', leaveToMenu);
+document.getElementById('gameover-leave-btn').addEventListener('click', leaveToMenu);
 
 function requestSafePointerLock() {
-  if (!gameActive || matchOver || lockedOn || document.pointerLockElement === renderer.domElement) return;
+  if (!gameActive || matchOver || paused || lockedOn || document.pointerLockElement === renderer.domElement) return;
   try { const res = renderer.domElement.requestPointerLock?.(); if (res && typeof res.catch === 'function') res.catch(() => {}); } catch (e) {}
 }
 function handleResize() {
@@ -1299,100 +1641,110 @@ fsBtn.addEventListener('click', async (e) => {
 });
 document.addEventListener('fullscreenchange', () => {
   clearKeys(); isMouseDown = false; fsBtn.textContent = document.fullscreenElement ? '⛶ EXIT FS' : '⛶ FULLSCREEN'; handleResize();
-  if (gameActive && !matchOver && overlay.style.display === 'none') setTimeout(requestSafePointerLock, 80);
+  if (gameActive && !matchOver && !paused && overlay.style.display === 'none') setTimeout(requestSafePointerLock, 80);
 });
 window.addEventListener('blur', clearKeys);
 document.addEventListener('visibilitychange', () => { if (document.hidden) clearKeys(); });
-document.addEventListener('pointerlockchange', () => { clearKeys(); if (document.pointerLockElement === renderer.domElement && gameActive && !matchOver) overlay.style.display = 'none'; });
+document.addEventListener('pointerlockchange', () => { clearKeys(); if (document.pointerLockElement === renderer.domElement && gameActive && !matchOver && !paused) overlay.style.display = 'none'; });
 
 function startMatch() {
-  initAudio(); matchOver = false; endFanfarePlayed = false; startBGM(); clearKeys();
-  applyCharacterMesh(player, selectedCharKey); equipWeaponMesh(player, selectedWeaponKey);
+  initAudio(); matchOver = false; paused = false; endFanfarePlayed = false; startBGM(); clearKeys();
+  const lp = getLocalFighter();
+  applyCharacterMesh(lp, selectedCharKey); equipWeaponMesh(lp, selectedWeaponKey);
   document.getElementById('player-label').textContent = `You (${CHARACTERS[selectedCharKey].name})`;
-  gameActive = true; player.stocks = CONFIG.MAX_STOCKS; enemy.stocks = CONFIG.MAX_STOCKS; player.specialCooldown = 0;
-  resetFighterPosition(player, mode === 'client' ? 10 : -10, 0); resetFighterPosition(enemy, mode === 'client' ? -10 : 10, 0);
-  overlay.style.display = 'none'; requestSafePointerLock();
+  gameActive = true;
+  fighters.forEach((f, idx) => {
+    f.activeInMatch = idx < selectedPlayerCount;
+    f.root.visible = f.activeInMatch;
+    f.stocks = CONFIG.MAX_STOCKS;
+    f.specialCooldown = 0;
+    resetFighterPosition(f, idx);
+  });
+  overlay.style.display = 'none'; pauseMenu.style.display = 'none'; document.getElementById('gameover').style.display = 'none';
+  requestSafePointerLock();
 }
 
 function beginHeavyCharge(actionName) {
-  if (player.state !== 'Idle' || player.isHolding || player.blocking || player.blockBrokenTimer > 0) return;
-  player.pendingHeavyAction = actionName; player.chargeTime = 0.05; player.heavyChargeRatio = 0; player.state = 'Charging';
+  const lp = getLocalFighter();
+  if (lp.state !== 'Idle' || lp.isHolding || lp.blocking || lp.blockBrokenTimer > 0) return;
+  lp.pendingHeavyAction = actionName; lp.chargeTime = 0.05; lp.heavyChargeRatio = 0; lp.state = 'Charging';
   SFX.charge(); showCallout('CHARGING HEAVY...', '#fb923c');
 }
 
 function releaseHeavyCharge() {
-  if (player.state !== 'Charging' || !player.pendingHeavyAction) return;
-  const ratio = Math.min(1, player.chargeTime / CONFIG.MAX_CHARGE);
-  player.heavyChargeRatio = ratio;
-  player.heavyDmgScale = 1.25 + ratio * 0.65;
-  player.heavyKbScale = 1.25 + ratio * 0.75;
-  const act = player.pendingHeavyAction;
-  player.pendingHeavyAction = null; player.chargeTime = 0; player.state = 'Idle';
-  tryAction(player, act);
+  const lp = getLocalFighter();
+  if (lp.state !== 'Charging' || !lp.pendingHeavyAction) return;
+  const ratio = Math.min(1, lp.chargeTime / CONFIG.MAX_CHARGE);
+  lp.heavyChargeRatio = ratio;
+  lp.heavyDmgScale = 1.25 + ratio * 0.65;
+  lp.heavyKbScale = 1.25 + ratio * 0.75;
+  const act = lp.pendingHeavyAction;
+  lp.pendingHeavyAction = null; lp.chargeTime = 0; lp.state = 'Idle';
+  tryAction(lp, act);
 }
 
 window.addEventListener('mousemove', (e) => {
-  if (!gameActive || matchOver || lockedOn) return;
+  if (!gameActive || matchOver || paused || lockedOn) return;
   if (document.pointerLockElement === renderer.domElement) { camYaw -= e.movementX * 0.0032; camPitch = Math.max(-0.15, Math.min(1.05, camPitch + e.movementY * 0.0026)); }
   else if (isMouseDown) { camYaw -= (e.clientX - lastMouseX) * 0.0055; camPitch = Math.max(-0.15, Math.min(1.05, camPitch + (e.clientY - lastMouseY) * 0.0042)); }
   lastMouseX = e.clientX; lastMouseY = e.clientY;
 });
-window.addEventListener('mouseup', () => { isMouseDown = false; if (player.state === 'Charging') releaseHeavyCharge(); });
+window.addEventListener('mouseup', () => { isMouseDown = false; if (getLocalFighter().state === 'Charging') releaseHeavyCharge(); });
 
 window.addEventListener('keydown', (e) => {
+  if (e.code === 'Escape' && gameActive && !matchOver) { e.preventDefault(); setPaused(!paused); return; }
   if (e.code === 'KeyM') { initAudio(); toggleAudio(); return; }
   if (e.code === 'ControlLeft' || e.code === 'ControlRight') {
-    e.preventDefault();
-    e.stopPropagation();
-    keys[e.code] = true;
+    e.preventDefault(); e.stopPropagation(); keys[e.code] = true;
     const now = performance.now();
-    if (!gameActive || matchOver || now - lastCtrlAt < 90) return;
+    if (!gameActive || matchOver || paused || now - lastCtrlAt < 90) return;
     lastCtrlAt = now;
     if (keys['AltLeft'] || keys['AltRight']) beginHeavyCharge('DownSmash');
-    else tryAction(player, 'DownSmash');
+    else tryAction(getLocalFighter(), 'DownSmash');
     return;
   }
   keys[e.code] = true;
-  if (!gameActive || matchOver) return;
+  if (!gameActive || matchOver || paused) return;
+  const lp = getLocalFighter();
 
   if (e.code === 'Tab') { e.preventDefault(); lockedOn = !lockedOn; reticle.classList.toggle('locked', lockedOn); showCallout(lockedOn ? 'LOCK ON' : 'FREE CAM', '#38bdf8'); }
-  if (e.code === 'KeyG' && player.state === 'Idle' && !player.isHolding && player.blockBrokenTimer <= 0) {
-    player.blocking = true; player.vel.x = 0; player.vel.z = 0;
-  }
+  if (e.code === 'KeyG' && lp.state === 'Idle' && !lp.isHolding && lp.blockBrokenTimer <= 0) { lp.blocking = true; lp.vel.x = 0; lp.vel.z = 0; }
   if (e.code === 'KeyQ') {
-    if (player.state === 'Grabbed') {
-      player.breakoutPresses++;
-      spawnDamagePopup(player.pos.clone().add(new THREE.Vector3(0, 2.4, 0)), `ESCAPE ${player.breakoutPresses}/3`, '#fde047');
-      if (netConnected && conn && conn.open) conn.send({ type: 'breakoutPress' });
-      if (player.breakoutPresses >= 3) releaseGrabbedFighter(player, true);
+    if (lp.state === 'Grabbed') {
+      lp.breakoutPresses++;
+      spawnDamagePopup(lp.pos.clone().add(new THREE.Vector3(0, 2.4, 0)), `ESCAPE ${lp.breakoutPresses}/3`, '#fde047');
+      broadcastNet({ type: 'breakoutPress', targetSlot: lp.slotIndex });
+      if (lp.breakoutPresses >= 3) releaseGrabbedFighter(lp, true);
       return;
     }
-    tryGrabOrThrow(player, enemy);
+    tryGrabOrThrow(lp);
   }
-  if (e.code === 'Space' && player.jumpsLeft > 0 && !['Hitstun','Stagger','Grabbed','Charging'].includes(player.state) && !player.blocking) {
-    const isDouble = player.jumpsLeft === 1; player.vel.y = CONFIG.JUMP_VEL; player.grounded = false; player.jumpsLeft--;
-    SFX.jump(isDouble); spawnShockwave(player.pos, 0xffffff);
+  if (e.code === 'Space' && lp.jumpsLeft > 0 && !['Hitstun','Stagger','Grabbed','Charging'].includes(lp.state) && !lp.blocking) {
+    const isDouble = lp.jumpsLeft === 1; lp.vel.y = CONFIG.JUMP_VEL; lp.grounded = false; lp.jumpsLeft--;
+    SFX.jump(isDouble); spawnShockwave(lp.pos, 0xffffff);
   }
-  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { e.preventDefault(); triggerDodge(player); }
-  if (e.code === 'KeyF') tryAction(player, 'Parry');
-  if (e.code === 'KeyT') tryAction(player, 'Throw');
-  if (e.code === 'KeyR') triggerSpecial(player);
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { e.preventDefault(); triggerDodge(lp); }
+  if (e.code === 'KeyF') tryAction(lp, 'Parry');
+  if (e.code === 'KeyT') tryAction(lp, 'Throw');
+  if (e.code === 'KeyR') triggerSpecial(lp);
 });
 
 window.addEventListener('keyup', (e) => {
   keys[e.code] = false;
-  if (e.code === 'KeyG') player.blocking = false;
-  if ((e.code === 'AltLeft' || e.code === 'AltRight') && player.state === 'Charging') releaseHeavyCharge();
+  const lp = getLocalFighter();
+  if (e.code === 'KeyG') lp.blocking = false;
+  if ((e.code === 'AltLeft' || e.code === 'AltRight') && lp.state === 'Charging') releaseHeavyCharge();
 });
 window.addEventListener('contextmenu', (e) => e.preventDefault());
 window.addEventListener('mousedown', (e) => {
-  if (!gameActive || matchOver || e.target.closest('button, input, #overlay, #gameover')) return;
+  if (!gameActive || matchOver || paused || e.target.closest('button, input, #overlay, #gameover, #pause-menu')) return;
   initAudio(); isMouseDown = true; lastMouseX = e.clientX; lastMouseY = e.clientY;
   if (!lockedOn && document.pointerLockElement !== renderer.domElement) requestSafePointerLock();
-  if (player.isHolding && e.button === 0) { releaseHold(player, true); return; }
-  const act = e.button === 2 ? 'Vertical' : (!player.grounded ? 'JumpAttack' : (keys['KeyC'] ? 'CrouchAttack' : 'Horizontal'));
+  const lp = getLocalFighter();
+  if (lp.isHolding && e.button === 0) { releaseHold(lp, true); return; }
+  const act = e.button === 2 ? 'Vertical' : (!lp.grounded ? 'JumpAttack' : (keys['KeyC'] ? 'CrouchAttack' : 'Horizontal'));
   if (keys['AltLeft'] || keys['AltRight']) { beginHeavyCharge(act); return; }
-  tryAction(player, act);
+  tryAction(lp, act);
 });
 
 function showCallout(text, color = '#fff') {
@@ -1401,7 +1753,7 @@ function showCallout(text, color = '#fff') {
 }
 
 /* ============================================================================
-   8. COMBAT, BLOCKING, BREAKOUT & CHARGED HEAVIES
+   9. COMBAT, BLOCKING & CHARGED HEAVIES
 ============================================================================ */
 function tryAction(f, actionName) {
   if (f.state !== 'Idle' || f.isHolding || f.blocking || f.blockBrokenTimer > 0) return false;
@@ -1417,8 +1769,8 @@ function triggerSpecial(f) {
   f.specialCooldown = CONFIG.SPECIAL_COOLDOWN; const w = WEAPONS[f.weaponKey] || WEAPONS.Hammer;
   tryAction(f, 'Special'); showCallout(w.specialName + '!', w.specialColor);
   if (f.weaponKey === 'Hammer') { f.vel.y = 11.5; f.vel.x += Math.sin(f.facingYaw) * 15; f.vel.z += Math.cos(f.facingYaw) * 15; f.grounded = false; }
-  else if (f.weaponKey === 'Katana') { spawnBladeWaveProjectile(f, false); f.hitRegistered = true; }
-  else if (f.weaponKey === 'Spear') { spawnSpearHookProjectile(f, false); f.hitRegistered = true; }
+  else if (f.weaponKey === 'Katana') { spawnBladeWaveProjectile(f, f.isRemote); f.hitRegistered = true; }
+  else if (f.weaponKey === 'Spear') { spawnSpearHookProjectile(f, f.isRemote); f.hitRegistered = true; }
   else if (f.weaponKey === 'Gauntlets') { f.vel.x = Math.sin(f.facingYaw) * 78; f.vel.z = Math.cos(f.facingYaw) * 78; f.vel.y = 3.5; SFX.charge(); spawnDodgeGhost(f, 0xe879f9); }
   else if (f.weaponKey === 'Axe') { f.vel.y = 7.5; f.grounded = false; SFX.swing('Special'); }
 }
@@ -1447,7 +1799,7 @@ function applySmashHit(attacker, defender, move, isGuardBreak = false) {
       shakeAmount = 1.25; SFX.specialBoom(); spawnShockwave(defender.pos, 0xf43f5e, 6.5);
       spawnDamagePopup(defender.pos.clone().add(new THREE.Vector3(0, 2.6, 0)), 'GUARD BURST!', '#f43f5e');
       showCallout('BLOCK BROKEN!', '#f43f5e');
-      if (netConnected && conn && conn.open) conn.send({ type: 'guardBreak' });
+      broadcastNet({ type: 'guardBreak', targetSlot: defender.slotIndex });
     } else {
       spawnDamagePopup(defender.pos.clone().add(new THREE.Vector3(0, 2.2, 0)), `BLOCKED (${Math.ceil(defender.blockHp)}%)`, '#38bdf8');
       showCallout('BLOCKED', '#38bdf8');
@@ -1475,7 +1827,8 @@ function applySmashHit(attacker, defender, move, isGuardBreak = false) {
   if (isGuardBreak) showCallout('GUARD BREAK!', '#f43f5e');
 }
 
-function updateCombatState(f, opponent, dt, isRemote = false) {
+function updateCombatState(f, dt) {
+  if (!f.activeInMatch) return;
   if (f.dodgeCooldown > 0) f.dodgeCooldown -= dt;
   if (f.specialCooldown > 0) f.specialCooldown = Math.max(0, f.specialCooldown - dt);
   if (!f.blocking && f.blockBrokenTimer <= 0) f.blockHp = Math.min(f.maxBlockHp, f.blockHp + 12 * dt);
@@ -1529,27 +1882,30 @@ function updateCombatState(f, opponent, dt, isRemote = false) {
       if (f.action !== 'Special' || ['Hammer', 'Axe'].includes(f.weaponKey)) { SFX.swing(f.action, (f.heavyChargeRatio || 0) > 0.05); spawnSlashArc(f, f.action, m); }
       if (['Vertical', 'CrouchAttack', 'DownSmash'].includes(f.action)) { spawnShockwave(f.pos, m.color, 4 + (f.heavyChargeRatio || 0) * 4); spawnCrater(f.pos.clone().add(new THREE.Vector3(Math.sin(f.facingYaw) * 1.6, 0, Math.cos(f.facingYaw) * 1.6)), 3.0, 0xffffff); }
     }
-    if (!f.hitRegistered && m.range > 0 && !isRemote && isHitInsideArc(f, opponent, m)) {
-      f.hitRegistered = true;
-      const outcome = resolveRPS(f.action, opponent.state, opponent.action, opponent.crouching);
-      const hDmg = f.heavyDmgScale || 1, hKb = f.heavyKbScale || 1, cRatio = f.heavyChargeRatio || 0;
-      if (outcome === 'PARRY') { f.state = 'Stagger'; f.stateTimer = 0.9; shakeAmount = 0.55; SFX.parry(); spawnShockwave(opponent.pos, 0x22d3ee); showCallout('PARRY!', '#22d3ee'); if (netConnected && conn && conn.open) conn.send({ type: 'parry' }); }
-      else if (outcome === 'DODGED') { showCallout('DODGED!', '#fde047'); if (netConnected && conn && conn.open) conn.send({ type: 'callout', text: 'DODGED!', color: '#fde047' }); }
-      else if (outcome === 'DUCKED') { SFX.duck(); showCallout('DUCKED!', '#38bdf8'); if (netConnected && conn && conn.open) conn.send({ type: 'callout', text: 'DUCKED!', color: '#38bdf8' }); }
-      else {
-        const gb = outcome === 'GUARD_BREAK';
-        applySmashHit(f, opponent, m, gb);
-        if (netConnected && conn && conn.open) conn.send({ type: 'hit', action: f.action, gb, hDmg, hKb, cRatio });
+    if (!f.hitRegistered && m.range > 0 && !f.isRemote) {
+      for (const opponent of getOpponents(f)) {
+        if (isHitInsideArc(f, opponent, m)) {
+          f.hitRegistered = true;
+          const outcome = resolveRPS(f.action, opponent.state, opponent.action, opponent.crouching);
+          const hDmg = f.heavyDmgScale || 1, hKb = f.heavyKbScale || 1, cRatio = f.heavyChargeRatio || 0;
+          if (outcome === 'PARRY') { f.state = 'Stagger'; f.stateTimer = 0.9; shakeAmount = 0.55; SFX.parry(); spawnShockwave(opponent.pos, 0x22d3ee); showCallout('PARRY!', '#22d3ee'); broadcastNet({ type: 'parry', attackerSlot: f.slotIndex }); }
+          else if (outcome === 'DODGED') { showCallout('DODGED!', '#fde047'); broadcastNet({ type: 'callout', text: 'DODGED!', color: '#fde047' }); }
+          else if (outcome === 'DUCKED') { SFX.duck(); showCallout('DUCKED!', '#38bdf8'); broadcastNet({ type: 'callout', text: 'DUCKED!', color: '#38bdf8' }); }
+          else {
+            const gb = outcome === 'GUARD_BREAK';
+            applySmashHit(f, opponent, m, gb);
+            broadcastNet({ type: 'hit', attackerSlot: f.slotIndex, targetSlot: opponent.slotIndex, action: f.action, gb, hDmg, hKb, cRatio });
+          }
+          break;
+        }
       }
     }
   } else if (f.stateTimer < total) f.state = 'Recovery';
   else { f.state = 'Idle'; f.action = null; f.heavyChargeRatio = 0; }
 }
 
-/* ============================================================================
-   9. DISTINCT HEAVY CHARGE ANIMATIONS
-============================================================================ */
 function animateFighter(f, dt) {
+  if (!f.activeInMatch) return;
   const m = f.action ? getMoveData(f.weaponKey, f.action, f.heavyChargeRatio || 0) : null;
   const t = m && f.stateTimer >= 0 ? Math.min(1, f.stateTimer / (m.startup + m.active + m.recovery)) : 0;
   const isHeavy = (f.heavyChargeRatio || 0) > 0.05;
@@ -1591,7 +1947,7 @@ function animateFighter(f, dt) {
    10. PHYSICS, AI, HUD & MAIN LOOP
 ============================================================================ */
 function stepPhysics(f, dt) {
-  if (matchOver || f.state === 'Grabbed') return;
+  if (!f.activeInMatch || matchOver || f.state === 'Grabbed' || f.stocks <= 0) return;
   const prevY = f.pos.y; f.vel.y -= CONFIG.GRAVITY * dt; f.pos.addScaledVector(f.vel, dt);
   const damp = f.grounded ? (f.blocking || f.state === 'Charging' ? 0.5 : (['Hitstun', 'Dodge'].includes(f.state) ? 0.93 : 0.80)) : 0.985;
   f.vel.x *= damp; f.vel.z *= damp; f.grounded = false;
@@ -1607,60 +1963,81 @@ function stepPhysics(f, dt) {
     }
   }
   if (Math.abs(f.pos.x) > CONFIG.BLAST_RADIUS || Math.abs(f.pos.z) > CONFIG.BLAST_RADIUS || f.pos.y < CONFIG.BLAST_Y_MIN || f.pos.y > CONFIG.BLAST_Y_MAX) {
-    f.stocks--; SFX.ko(); spawnBlastBeam(f.pos.clone(), f.isAI ? 0xf43f5e : 0x38bdf8); shakeAmount = 1.05; showCallout(f.isAI ? 'KO!' : 'BLASTED!', f.isAI ? '#fde047' : '#f43f5e');
+    f.stocks--; SFX.ko(); spawnBlastBeam(f.pos.clone(), f.slotIndex === localSlot ? 0x38bdf8 : 0xf43f5e); shakeAmount = 1.05;
+    showCallout(f.slotIndex === localSlot ? 'BLASTED!' : 'KO!', f.slotIndex === localSlot ? '#f43f5e' : '#fde047');
     if (f.stocks <= 0) {
-      matchOver = true; stopBGM(); if (f.isAI) SFX.victory(); else SFX.defeat(); try { document.exitPointerLock?.(); } catch (e) {}
-      document.getElementById('winner-text').textContent = f.isAI ? 'VICTORY!' : 'DEFEAT';
-      document.getElementById('winner-text').style.color = f.isAI ? '#fde047' : '#f43f5e';
-      document.getElementById('gameover').style.display = 'flex';
-    } else resetFighterPosition(f, f.isAI ? 10 : -10, 0);
+      f.root.visible = false;
+      const alive = fighters.filter(x => x.activeInMatch && x.stocks > 0);
+      if (alive.length <= 1 || f.slotIndex === localSlot) {
+        matchOver = true; stopBGM();
+        const won = alive.length === 1 && alive[0].slotIndex === localSlot;
+        if (won) SFX.victory(); else SFX.defeat();
+        try { document.exitPointerLock?.(); } catch (e) {}
+        document.getElementById('winner-text').textContent = won ? 'VICTORY!' : 'DEFEAT';
+        document.getElementById('winner-text').style.color = won ? '#fde047' : '#f43f5e';
+        document.getElementById('gameover').style.display = 'flex';
+      }
+    } else resetFighterPosition(f, f.slotIndex);
   }
 }
 
-function updateAI(dt) {
-  if (mode !== 'ai' || !gameActive || matchOver || enemy.state !== 'Idle' || enemy.isHolding || enemy.blocking || enemy.blockBrokenTimer > 0) return;
-  const toP = new THREE.Vector3().subVectors(player.pos, enemy.pos), flatDist = Math.hypot(toP.x, toP.z);
-  enemy.facingYaw = Math.atan2(toP.x, toP.z);
-  const aiSpd = (CHARACTERS[enemy.charKey] || CHARACTERS.Knight).speedMult;
-  if (flatDist > 4.2) { enemy.vel.x += (toP.x / flatDist) * 34 * aiSpd * dt; enemy.vel.z += (toP.z / flatDist) * 34 * aiSpd * dt; }
-  if (player.pos.y > enemy.pos.y + 2.5 && enemy.grounded && enemy.jumpsLeft > 0) { enemy.vel.y = CONFIG.JUMP_VEL; enemy.grounded = false; enemy.jumpsLeft--; }
-  enemy.aiCooldown -= dt;
-  if (enemy.aiCooldown <= 0 && flatDist < 14.0) {
-    if (flatDist > 6.5 && enemy.specialCooldown <= 0 && ['Katana', 'Spear', 'Gauntlets'].includes(enemy.weaponKey)) triggerSpecial(enemy);
+function updateAI(f, dt) {
+  if (!f.activeInMatch || !f.isAI || f.isRemote || f.stocks <= 0 || !gameActive || matchOver || paused) return;
+  if (f.state !== 'Idle' || f.isHolding || f.blocking || f.blockBrokenTimer > 0) return;
+  const target = getNearestOpponent(f); if (!target) return;
+  const toP = new THREE.Vector3().subVectors(target.pos, f.pos), flatDist = Math.hypot(toP.x, toP.z);
+  f.facingYaw = Math.atan2(toP.x, toP.z);
+  const aiSpd = (CHARACTERS[f.charKey] || CHARACTERS.Knight).speedMult;
+  if (flatDist > 4.2) { f.vel.x += (toP.x / flatDist) * 34 * aiSpd * dt; f.vel.z += (toP.z / flatDist) * 34 * aiSpd * dt; }
+  if (target.pos.y > f.pos.y + 2.5 && f.grounded && f.jumpsLeft > 0) { f.vel.y = CONFIG.JUMP_VEL; f.grounded = false; f.jumpsLeft--; }
+  f.aiCooldown -= dt;
+  if (f.aiCooldown <= 0 && flatDist < 14.0) {
+    if (flatDist > 6.5 && f.specialCooldown <= 0 && ['Katana', 'Spear', 'Gauntlets'].includes(f.weaponKey)) triggerSpecial(f);
     else if (flatDist < 6.0) {
       const r = Math.random();
-      if (r < 0.20) tryAction(enemy, 'Horizontal'); else if (r < 0.36) tryAction(enemy, 'Vertical'); else if (r < 0.50) tryAction(enemy, 'DownSmash');
-      else if (r < 0.62) tryAction(enemy, 'CrouchAttack'); else if (r < 0.74) tryAction(enemy, 'Parry'); else if (r < 0.84) tryAction(enemy, 'Throw');
-      else if (r < 0.91 && enemy.specialCooldown <= 0) triggerSpecial(enemy); else triggerDodge(enemy, Math.random() < 0.5 ? 1 : -1);
+      if (r < 0.20) tryAction(f, 'Horizontal'); else if (r < 0.36) tryAction(f, 'Vertical'); else if (r < 0.50) tryAction(f, 'DownSmash');
+      else if (r < 0.62) tryAction(f, 'CrouchAttack'); else if (r < 0.74) tryAction(f, 'Parry'); else if (r < 0.84) tryAction(f, 'Throw');
+      else if (r < 0.91 && f.specialCooldown <= 0) triggerSpecial(f); else triggerDodge(f, Math.random() < 0.5 ? 1 : -1);
     }
-    enemy.aiCooldown = 1.1 + Math.random() * 0.85;
+    f.aiCooldown = 1.1 + Math.random() * 0.85;
   }
 }
 
 function pctColor(p) { return p < 40 ? '#f8fafc' : (p < 80 ? '#fde047' : (p < 120 ? '#fb923c' : '#f43f5e')); }
 
 function updateHUD() {
-  const pPct = document.getElementById('player-pct'), ePct = document.getElementById('enemy-pct');
-  pPct.textContent = `${player.damage}%`; pPct.style.color = pctColor(player.damage);
-  ePct.textContent = `${enemy.damage}%`;  ePct.style.color = pctColor(enemy.damage);
-  document.getElementById('player-state').textContent = player.state === 'Grabbed' ? `GRABBED (${player.breakoutPresses}/3)` : (player.state === 'Charging' ? `CHARGE ${Math.round((player.chargeTime / CONFIG.MAX_CHARGE) * 100)}%` : (player.blocking ? 'BLOCKING' : (player.crouching && player.state === 'Idle' ? 'DUCK' : (player.action || player.state).toUpperCase())));
-  document.getElementById('enemy-state').textContent = enemy.blocking ? 'BLOCKING' : (enemy.crouching && enemy.state === 'Idle' ? 'DUCK' : (enemy.action || enemy.state).toUpperCase());
-  const w = WEAPONS[player.weaponKey] || WEAPONS.Hammer;
-  document.getElementById('special-bar-fill').style.width = `${Math.max(0, Math.min(100, 100 * (1 - player.specialCooldown / CONFIG.SPECIAL_COOLDOWN)))}%`;
-  document.getElementById('special-label').textContent = player.specialCooldown > 0 ? `R: ${player.specialCooldown.toFixed(1)}s` : `R: ${w.specialName}`;
-  const gPct = Math.max(0, Math.min(100, (player.blockHp / player.maxBlockHp) * 100));
+  const lp = getLocalFighter();
+  const pPct = document.getElementById('player-pct');
+  pPct.textContent = `${lp.damage}%`; pPct.style.color = pctColor(lp.damage);
+  document.getElementById('player-state').textContent = lp.state === 'Grabbed' ? `GRABBED (${lp.breakoutPresses}/3)` : (lp.state === 'Charging' ? `CHARGE ${Math.round((lp.chargeTime / CONFIG.MAX_CHARGE) * 100)}%` : (lp.blocking ? 'BLOCKING' : (lp.crouching && lp.state === 'Idle' ? 'DUCK' : (lp.action || lp.state).toUpperCase())));
+  const w = WEAPONS[lp.weaponKey] || WEAPONS.Hammer;
+  document.getElementById('special-bar-fill').style.width = `${Math.max(0, Math.min(100, 100 * (1 - lp.specialCooldown / CONFIG.SPECIAL_COOLDOWN)))}%`;
+  document.getElementById('special-label').textContent = lp.specialCooldown > 0 ? `R: ${lp.specialCooldown.toFixed(1)}s` : `R: ${w.specialName}`;
+  const gPct = Math.max(0, Math.min(100, (lp.blockHp / lp.maxBlockHp) * 100));
   document.getElementById('guard-bar-fill').style.width = `${gPct}%`;
-  document.getElementById('guard-label').textContent = player.blockBrokenTimer > 0 ? `BROKEN ${player.blockBrokenTimer.toFixed(1)}s` : `G: GUARD ${Math.ceil(gPct)}%`;
-  document.getElementById('player-stocks').innerHTML = Array.from({ length: CONFIG.MAX_STOCKS }, (_, i) => `<div class="stock-dot ${i >= player.stocks ? 'lost' : ''}"></div>`).join('');
-  document.getElementById('enemy-stocks').innerHTML = Array.from({ length: CONFIG.MAX_STOCKS }, (_, i) => `<div class="stock-dot enemy ${i >= enemy.stocks ? 'lost' : ''}"></div>`).join('');
+  document.getElementById('guard-label').textContent = lp.blockBrokenTimer > 0 ? `BROKEN ${lp.blockBrokenTimer.toFixed(1)}s` : `G: GUARD ${Math.ceil(gPct)}%`;
+  document.getElementById('player-stocks').innerHTML = Array.from({ length: CONFIG.MAX_STOCKS }, (_, i) => `<div class="stock-dot ${i >= lp.stocks ? 'lost' : ''}"></div>`).join('');
+
+  const strip = document.getElementById('enemy-strip');
+  const others = fighters.filter(f => f.activeInMatch && f.slotIndex !== localSlot);
+  strip.innerHTML = others.map(f => {
+    const tag = f.isRemote ? `P${f.slotIndex + 1}` : `AI ${f.slotIndex + 1}`;
+    const st = f.blocking ? 'BLOCK' : (f.action || f.state).toUpperCase();
+    const dots = Array.from({ length: CONFIG.MAX_STOCKS }, (_, i) => `<div class="stock-dot enemy ${i >= f.stocks ? 'lost' : ''}"></div>`).join('');
+    return `<div class="enemy-card ${f.stocks <= 0 ? 'ko' : ''}"><div><div class="label">${tag} (${CHARACTERS[f.charKey].name})</div><div class="stocks">${dots}</div></div><div class="state-pill">${st}</div><div class="pct" style="color:${pctColor(f.damage)}">${f.damage}%</div></div>`;
+  }).join('');
 }
 
 function doRematch(sendNet = true) {
-  clearKeys(); matchOver = false; endFanfarePlayed = false; gameActive = true; startBGM();
-  player.stocks = enemy.stocks = CONFIG.MAX_STOCKS; player.specialCooldown = enemy.specialCooldown = 0;
-  resetFighterPosition(player, mode === 'client' ? 10 : -10, 0); resetFighterPosition(enemy, mode === 'client' ? -10 : 10, 0);
+  clearKeys(); matchOver = false; paused = false; endFanfarePlayed = false; gameActive = true; startBGM();
+  fighters.forEach((f, idx) => {
+    f.activeInMatch = idx < selectedPlayerCount;
+    f.root.visible = f.activeInMatch;
+    f.stocks = CONFIG.MAX_STOCKS; f.specialCooldown = 0;
+    resetFighterPosition(f, idx);
+  });
   document.getElementById('gameover').style.display = 'none';
-  if (sendNet && netConnected && conn && conn.open) conn.send({ type: 'rematch', stage: mode === 'host' ? selectedStageKey : null });
+  if (sendNet) broadcastNet({ type: 'rematch', stage: netRole === 'host' ? selectedStageKey : null });
   requestSafePointerLock();
 }
 document.getElementById('restart-btn').addEventListener('click', () => doRematch(true));
@@ -1674,24 +2051,28 @@ function loop() {
   animatedProps.forEach((ap) => { if (ap.kind === 'pulseY') ap.mesh.position.y = ap.base + Math.sin(performance.now() * 0.001 * ap.spd) * ap.amp; else if (ap.kind === 'spinZ') ap.mesh.rotation.z += rawDt * ap.spd; });
   if (hitstopTimer > 0) { hitstopTimer -= rawDt; renderer.render(scene, camera); return; }
 
-  player.crouching = !!keys['KeyC'];
-  if (gameActive && !matchOver && ['Idle', 'Parry'].includes(player.state) && !player.blocking) {
+  const lp = getLocalFighter();
+  lp.crouching = !!keys['KeyC'];
+  if (gameActive && !matchOver && !paused && ['Idle', 'Parry'].includes(lp.state) && !lp.blocking) {
     const fwd = (keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0), str = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0);
-    const charSpd = (CHARACTERS[player.charKey] || CHARACTERS.Knight).speedMult;
-    const moveSpd = (player.isHolding ? CONFIG.MOVE_SPEED * 0.72 : (player.crouching ? CONFIG.MOVE_SPEED * 0.55 : CONFIG.MOVE_SPEED)) * (player.grounded ? 1.0 : CONFIG.AIR_MOVE_MULT) * charSpd;
+    const charSpd = (CHARACTERS[lp.charKey] || CHARACTERS.Knight).speedMult;
+    const moveSpd = (lp.isHolding ? CONFIG.MOVE_SPEED * 0.72 : (lp.crouching ? CONFIG.MOVE_SPEED * 0.55 : CONFIG.MOVE_SPEED)) * (lp.grounded ? 1.0 : CONFIG.AIR_MOVE_MULT) * charSpd;
     if (fwd || str) {
       const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw);
       const len = Math.hypot(fx * fwd + rx * str, fz * fwd + rz * str) || 1;
-      player.vel.x += ((fx * fwd + rx * str) / len) * moveSpd * 8.5 * rawDt; player.vel.z += ((fz * fwd + rz * str) / len) * moveSpd * 8.5 * rawDt;
+      lp.vel.x += ((fx * fwd + rx * str) / len) * moveSpd * 8.5 * rawDt; lp.vel.z += ((fz * fwd + rz * str) / len) * moveSpd * 8.5 * rawDt;
     }
   }
 
-  if (lockedOn) { const dx = enemy.pos.x - player.pos.x, dz = enemy.pos.z - player.pos.z; player.facingYaw = Math.atan2(dx, dz); camYaw = Math.atan2(-dx, -dz); }
-  else player.facingYaw = camYaw + Math.PI;
+  const lockTarget = getNearestOpponent(lp);
+  if (lockedOn && lockTarget) { const dx = lockTarget.pos.x - lp.pos.x, dz = lockTarget.pos.z - lp.pos.z; lp.facingYaw = Math.atan2(dx, dz); camYaw = Math.atan2(-dx, -dz); }
+  else lp.facingYaw = camYaw + Math.PI;
 
-  updateAI(rawDt); updateCombatState(player, enemy, rawDt, false); updateCombatState(enemy, player, rawDt, mode !== 'ai');
-  stepPhysics(player, rawDt); if (mode === 'ai') stepPhysics(enemy, rawDt);
-  animateFighter(player, rawDt); animateFighter(enemy, rawDt);
+  if (!paused) {
+    fighters.forEach(f => { updateAI(f, rawDt); updateCombatState(f, rawDt); });
+    fighters.forEach(f => { if (!f.isRemote) stepPhysics(f, rawDt); });
+  }
+  fighters.forEach(f => animateFighter(f, rawDt));
 
   for (let i = particles.length - 1; i >= 0; i--) {
     const pt = particles[i]; pt.life -= rawDt;
@@ -1702,17 +2083,22 @@ function loop() {
   for (let i = projectiles.length - 1; i >= 0; i--) {
     const pr = projectiles[i]; pr.life -= rawDt; pr.mesh.position.addScaledVector(pr.vel, rawDt);
     if (pr.chainLinks) { const p0 = pr.owner.pos.clone().add(new THREE.Vector3(0, 1.6, 0)); pr.chainLinks.forEach((lk, idx) => lk.position.lerpVectors(p0, pr.mesh.position, (idx + 1) / (pr.chainLinks.length + 1))); }
-    if (!pr.hitDone && !pr.isRemote && pr.mesh.position.distanceTo(pr.target.pos.clone().add(new THREE.Vector3(0, 1.5, 0))) < (pr.kind === 'blade' ? 2.6 : 2.3)) {
-      pr.hitDone = true; pr.life = 0;
-      if (pr.kind === 'blade') { applySmashHit(pr.owner, pr.target, { dmg: 16, baseKB: 16, color: 0xfde047 }, false); if (netConnected && conn && conn.open) conn.send({ type: 'hit', action: 'Horizontal', gb: false }); }
-      else { applySpearPull(pr.owner, pr.target); if (netConnected && conn && conn.open) conn.send({ type: 'spearPull' }); }
+    if (!pr.hitDone && !pr.isRemote) {
+      for (const opp of getOpponents(pr.owner)) {
+        if (pr.mesh.position.distanceTo(opp.pos.clone().add(new THREE.Vector3(0, 1.5, 0))) < (pr.kind === 'blade' ? 2.6 : 2.3)) {
+          pr.hitDone = true; pr.life = 0;
+          if (pr.kind === 'blade') { applySmashHit(pr.owner, opp, { dmg: 16, baseKB: 16, color: 0xfde047 }, false); broadcastNet({ type: 'hit', attackerSlot: pr.owner.slotIndex, targetSlot: opp.slotIndex, action: 'Horizontal', gb: false }); }
+          else { applySpearPull(pr.owner, opp); broadcastNet({ type: 'spearPull', attackerSlot: pr.owner.slotIndex, targetSlot: opp.slotIndex }); }
+          break;
+        }
+      }
     }
     if (pr.life <= 0) { scene.remove(pr.mesh); if (pr.chainLinks) pr.chainLinks.forEach(lk => scene.remove(lk)); projectiles.splice(i, 1); }
   }
 
-  if (netConnected && conn && conn.open && gameActive && performance.now() - lastSyncTime > 33) {
+  if (hasActiveNetPeers() && gameActive && !paused && performance.now() - lastSyncTime > 33) {
     lastSyncTime = performance.now();
-    conn.send({ type: 'state', x: player.pos.x, y: player.pos.y, z: player.pos.z, vx: player.vel.x, vy: player.vel.y, vz: player.vel.z, yaw: player.facingYaw, crouch: player.crouching, blocking: player.blocking, blockHp: player.blockHp, chargeTime: player.chargeTime, heavyChargeRatio: player.heavyChargeRatio, dmg: player.damage, stocks: player.stocks, state: player.state, action: player.action, weapon: player.weaponKey, char: player.charKey });
+    broadcastNet({ type: 'state', slot: lp.slotIndex, x: lp.pos.x, y: lp.pos.y, z: lp.pos.z, vx: lp.vel.x, vy: lp.vel.y, vz: lp.vel.z, yaw: lp.facingYaw, crouch: lp.crouching, blocking: lp.blocking, blockHp: lp.blockHp, chargeTime: lp.chargeTime, heavyChargeRatio: lp.heavyChargeRatio, dmg: lp.damage, stocks: lp.stocks, state: lp.state, action: lp.action, weapon: lp.weaponKey, char: lp.charKey });
   }
 
   for (let i = vfxList.length - 1; i >= 0; i--) {
@@ -1726,9 +2112,10 @@ function loop() {
   }
 
   const camDist = lockedOn ? 11.5 : 9.5;
-  camera.position.lerp(player.pos.clone().add(new THREE.Vector3(Math.sin(camYaw) * Math.cos(camPitch) * camDist, Math.sin(camPitch) * camDist + 3.2, Math.cos(camYaw) * Math.cos(camPitch) * camDist)), 0.16);
+  camera.position.lerp(lp.pos.clone().add(new THREE.Vector3(Math.sin(camYaw) * Math.cos(camPitch) * camDist, Math.sin(camPitch) * camDist + 3.2, Math.cos(camYaw) * Math.cos(camPitch) * camDist)), 0.16);
   if (shakeAmount > 0.01) { camera.position.x += (Math.random() - 0.5) * shakeAmount; camera.position.y += (Math.random() - 0.5) * shakeAmount; shakeAmount *= 0.85; }
-  camera.lookAt(lockedOn ? player.pos.clone().lerp(enemy.pos, 0.35).add(new THREE.Vector3(0, 1.5, 0)) : player.pos.clone().add(new THREE.Vector3(0, 1.8, 0)));
+  const lookTarget = (lockedOn && lockTarget) ? lp.pos.clone().lerp(lockTarget.pos, 0.35).add(new THREE.Vector3(0, 1.5, 0)) : lp.pos.clone().add(new THREE.Vector3(0, 1.8, 0));
+  camera.lookAt(lookTarget);
   updateHUD(); renderer.render(scene, camera);
 }
 
